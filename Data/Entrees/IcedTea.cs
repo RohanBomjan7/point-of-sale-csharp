@@ -5,7 +5,7 @@ using System.Text;
 using System.Threading.Tasks;
 
 
-namespace SubHero.Data
+namespace SubHero.Data.Entrees
 {
     /// <summary>
     /// Represents a freshly brewed iced tea menu item with optional sweetness and ice.
