@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace SubHero.Data
+namespace SubHero.Data.Sides
 {
     /// <summary>
     /// Represents a garden side salad menu item with various veggies and an optional avocado add-on.

@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace SubHero.Data
+namespace SubHero.Data.Entrees
 {
     /// <summary>
     /// Represents a freshly squeezed lemonade menu item,
