@@ -7,21 +7,22 @@ using System.Threading.Tasks;
 namespace SubHero.Data.Sides
 {
     /// <summary>
-    /// Represents a bag of chips as a side item.
-    /// Flavor can be customized.
+    /// Represents a bag of chips offered as a side item.
+    /// Customers can choose from several chip flavors.
+    /// Inherits from <see cref="Side"/>.
     /// </summary>
-    public class Chips
+    public sealed class Chips : Side
     {
         /// <summary>
-        /// Enumerates available chip flavors.
+        /// Enumerates the available chip flavors.
         /// </summary>
         public enum ChipType
         {
-            /// <summary>Lays chips.</summary>
+            /// <summary>Lay's Classic.</summary>
             Lays,
-            /// <summary>Doritos chips.</summary>
+            /// <summary>Doritos.</summary>
             Doritos,
-            /// <summary>Cheetos chips.</summary>
+            /// <summary>Cheetos.</summary>
             Cheetos,
             /// <summary>Sun Chips.</summary>
             SunChips,
@@ -30,70 +31,50 @@ namespace SubHero.Data.Sides
         }
 
         /// <summary>
-        /// The name of this menu item.
-        /// </summary>
-        public string Name { get; } = "Chips";
-
-        /// <summary>
-        /// A description of this menu item.
-        /// </summary>
-        public string Description => "Your favorite bags of crunchy deliciousness";
-
-        /// <summary>
-        /// Gets or sets the flavor of the chips.
+        /// Gets or sets the chip flavor.
         /// Defaults to <see cref="ChipType.Lays"/>.
         /// </summary>
         public ChipType Flavor { get; set; } = ChipType.Lays;
 
-        /// <summary>
-        /// Gets the price of the chips.
-        /// Always $1.95.
-        /// </summary>
-        public decimal Price => 1.95m;
+        /// <summary>The display name of this side item.</summary>
+        public override string Name => "Chips";
+
+        /// <summary>A short description of this side item.</summary>
+        public override string Description => "Your favorite bags of crunchy deliciousness";
 
         /// <summary>
-        /// Gets the number of calories in the chips,
-        /// depending on the selected <see cref="Flavor"/>.
+        /// Gets the fixed price of chips.
+        /// Always $1.95 regardless of flavor.
         /// </summary>
-        public uint Calories => Flavor switch
+        public override decimal Price => 1.95m;
+
+        /// <summary>
+        /// Gets the calorie count for the chips based on the flavor selected.
+        /// <list type="bullet">
+        ///   <item><description>Lay's: 240</description></item>
+        ///   <item><description>Doritos: 250</description></item>
+        ///   <item><description>Cheetos: 260</description></item>
+        ///   <item><description>Sun Chips: 210</description></item>
+        ///   <item><description>Pretzels: 180</description></item>
+        /// </list>
+        /// </summary>
+        public override uint Calories => Flavor switch
         {
             ChipType.Lays => 240u,
             ChipType.Doritos => 250u,
             ChipType.Cheetos => 260u,
             ChipType.SunChips => 210u,
             ChipType.Pretzels => 180u,
-            _ => 240u
+            _ => 0u
         };
 
         /// <summary>
         /// Gets the preparation information for the chips.
-        /// Contains the name of the selected flavor.
+        /// Returns the flavor name as a string.
+        /// Special case: "Sun Chips" (with space) instead of "SunChips".
         /// </summary>
-        public IEnumerable<string> PreparationInformation
-        {
-            get
-            {
-                var info = new List<string>
-                {
-                    FlavorDisplay(Flavor)
-                };
-                return info;
-            }
-        }
-
-        /// <summary>
-        /// Converts a <see cref="ChipType"/> into a display string.
-        /// </summary>
-        /// <param name="t">The chip flavor.</param>
-        /// <returns>A user-friendly display string.</returns>
-        private static string FlavorDisplay(ChipType t) => t switch
-        {
-            ChipType.Lays => "Lays",
-            ChipType.Doritos => "Doritos",
-            ChipType.Cheetos => "Cheetos",
-            ChipType.SunChips => "Sun Chips",
-            ChipType.Pretzels => "Pretzels",
-            _ => t.ToString()
-        };
+        public override IEnumerable<string> PreparationInformation =>
+            new[] { Flavor == ChipType.SunChips ? "Sun Chips" : Flavor.ToString() };
     }
 }
+

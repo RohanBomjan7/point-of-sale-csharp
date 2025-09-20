@@ -9,18 +9,19 @@ namespace SubHero.Data.Drinks
 {
     /// <summary>
     /// Represents a standard soda from the fountain.
-    /// Includes customizable options for size, flavor, and ice.
+    /// Includes customizable options for <see cref="Size"/>, <see cref="Flavor"/>, and <see cref="Ice"/>.
+    /// Inherits common functionality from <see cref="Drink"/>.
     /// </summary>
-    public class FountainDrink
+    public sealed class FountainDrink : Drink
     {
         /// <summary>
-        /// Enumerates the available soda flavor options.
+        /// Enumerates the available soda flavor options for a fountain drink.
         /// </summary>
         public enum SodaType
         {
-            /// <summary>Coke flavor.</summary>
+            /// <summary>Coca-Cola flavor.</summary>
             Coke,
-            /// <summary>Coke Zero flavor.</summary>
+            /// <summary>Coca-Cola Zero flavor (0 calories).</summary>
             CokeZero,
             /// <summary>Orange Fanta flavor.</summary>
             OrangeFanta,
@@ -31,38 +32,47 @@ namespace SubHero.Data.Drinks
         }
 
         /// <summary>
-        /// The name of this menu item.
+        /// Initializes a new instance of the <see cref="FountainDrink"/> class.
+        /// Default values: <see cref="SizeType.Medium"/> size, <see cref="SodaType.Coke"/> flavor, and <see cref="Ice"/> = <c>true</c>.
         /// </summary>
-        public string Name { get; } = "Fountain Drink";
+        public FountainDrink()
+        {
+            Size = SizeType.Medium;
+            Flavor = SodaType.Coke;
+            Ice = true;
+        }
 
         /// <summary>
-        /// A description of this menu item.
+        /// Gets the display name of this menu item.
         /// </summary>
-        public string Description => "Standard soda from the fountain";
+        public override string Name => "Fountain Drink";
+
+        /// <summary>
+        /// Gets a short description of this menu item.
+        /// </summary>
+        public override string Description => "Standard soda from the fountain";
 
         /// <summary>
         /// Gets or sets the soda flavor.
         /// Defaults to <see cref="SodaType.Coke"/>.
         /// </summary>
-        public SodaType Flavor { get; set; } = SodaType.Coke;
+        public SodaType Flavor { get; set; }
 
         /// <summary>
-        /// Gets or sets the size of the fountain drink.
-        /// Defaults to <see cref="SizeType.Medium"/>.
-        /// </summary>
-        public SizeType Size { get; set; } = SizeType.Medium;
-
-        /// <summary>
-        /// Gets or sets a value indicating whether the drink includes ice.
+        /// Gets or sets whether the drink includes ice.
         /// Defaults to <c>true</c>.
         /// </summary>
-        public bool Ice { get; set; } = true;
+        public bool Ice { get; set; }
 
         /// <summary>
         /// Gets the price of the fountain drink.
-        /// Small = $1.75, Medium = $2.00, Large = $2.50.
+        /// <list type="bullet">
+        ///   <item><description>Small = $1.75</description></item>
+        ///   <item><description>Medium = $2.00</description></item>
+        ///   <item><description>Large = $2.50</description></item>
+        /// </list>
         /// </summary>
-        public decimal Price => Size switch
+        public override decimal Price => Size switch
         {
             SizeType.Small => 1.75m,
             SizeType.Medium => 2.00m,
@@ -71,33 +81,20 @@ namespace SubHero.Data.Drinks
         };
 
         /// <summary>
-        /// Gets the calorie count for the fountain drink.
+        /// Gets the calorie count of the fountain drink.
+        /// <para>Calories are calculated as: <c>Ounces × CaloriesPerOunce</c>.</para>
         /// <list type="bullet">
-        /// <item><description>Small = 16 oz</description></item>
-        /// <item><description>Medium = 20 oz</description></item>
-        /// <item><description>Large = 32 oz</description></item>
-        /// </list>
-        /// Calories per ounce by flavor:
-        /// <list type="bullet">
-        /// <item><description>Coke: 12</description></item>
-        /// <item><description>Coke Zero: 0</description></item>
-        /// <item><description>Dr. Pepper: 13</description></item>
-        /// <item><description>Orange Fanta: 13</description></item>
-        /// <item><description>Mountain Dew: 14</description></item>
+        ///   <item><description>Coke = 12 per oz</description></item>
+        ///   <item><description>Coke Zero = 0 per oz</description></item>
+        ///   <item><description>Dr. Pepper = 13 per oz</description></item>
+        ///   <item><description>Orange Fanta = 13 per oz</description></item>
+        ///   <item><description>Mountain Dew = 14 per oz</description></item>
         /// </list>
         /// </summary>
-        public uint Calories
+        public override uint Calories
         {
             get
             {
-                int ounces = Size switch
-                {
-                    SizeType.Small => 16,
-                    SizeType.Medium => 20,
-                    SizeType.Large => 32,
-                    _ => 20
-                };
-
                 int perOz = Flavor switch
                 {
                     SodaType.Coke => 12,
@@ -107,21 +104,16 @@ namespace SubHero.Data.Drinks
                     SodaType.MountainDew => 14,
                     _ => 12
                 };
-
-                return (uint)(ounces * perOz);
+                return (uint)(Ounces * perOz);
             }
         }
 
         /// <summary>
-        /// Gets the preparation information for this drink.
-        /// Always includes:
-        /// <list type="number">
-        /// <item><description>The size ("Small", "Medium", or "Large").</description></item>
-        /// <item><description>The soda flavor.</description></item>
-        /// </list>
-        /// If <see cref="Ice"/> is <c>false</c>, also includes "Hold Ice".
+        /// Gets preparation information for the fountain drink.
+        /// Always includes the <see cref="Size"/> and <see cref="Flavor"/>.
+        /// Adds "Hold Ice" if <see cref="Ice"/> is <c>false</c>.
         /// </summary>
-        public IEnumerable<string> PreparationInformation
+        public override IEnumerable<string> PreparationInformation
         {
             get
             {
@@ -138,8 +130,8 @@ namespace SubHero.Data.Drinks
         /// <summary>
         /// Converts a <see cref="SodaType"/> value into its display string.
         /// </summary>
-        /// <param name="t">The soda flavor enumeration value.</param>
-        /// <returns>A display string matching the soda flavor.</returns>
+        /// <param name="t">The soda flavor value.</param>
+        /// <returns>A human-readable display string for the given flavor.</returns>
         private static string FlavorDisplay(SodaType t) => t switch
         {
             SodaType.Coke => "Coke",

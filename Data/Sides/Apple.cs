@@ -7,43 +7,44 @@ using System.Threading.Tasks;
 namespace SubHero.Data.Sides
 {
     /// <summary>
-    /// Represents a Honeycrisp apple menu item.
+    /// Represents a honeycrisp apple side item.
+    /// Can be served whole or sliced, with pricing adjusted accordingly.
     /// </summary>
-    public class Apple
+    public sealed class Apple : Side
     {
         /// <summary>
-        /// The name of this item.
-        /// </summary>
-        public string Name { get; } = "Apple";
-
-        /// <summary>
-        /// A description of this item.
-        /// </summary>
-        public string Description => "Honeycrisp apple";
-
-        /// <summary>
-        /// Whether the apple is sliced.
-        /// Defaults to false (unsliced).
+        /// Gets or sets a value indicating whether the apple is sliced.
+        /// Defaults to <c>false</c> (whole apple).
         /// </summary>
         public bool Sliced { get; set; } = false;
 
         /// <summary>
+        /// The display name of this side item.
+        /// </summary>
+        public override string Name => "Apple";
+
+        /// <summary>
+        /// A short description of this side item.
+        /// </summary>
+        public override string Description => "Honeycrisp apple";
+
+        /// <summary>
         /// The price of the apple.
-        /// $1.25 if unsliced, $1.75 if sliced.
+        /// Whole = $1.25; Sliced = $1.75.
         /// </summary>
-        public decimal Price => Sliced ? 1.75m : 1.25m;
+        public override decimal Price => Sliced ? 1.75m : 1.25m;
 
         /// <summary>
-        /// The calories in the apple.
-        /// Always 100 regardless of slicing.
+        /// The calorie count for this side item.
+        /// Always 100 calories regardless of preparation.
         /// </summary>
-        public uint Calories => 100u;
+        public override uint Calories => 100u;
 
         /// <summary>
-        /// Preparation information for the apple.
-        /// Includes "Sliced" if the apple is sliced.
+        /// Preparation instructions for this side.
+        /// Includes "Sliced" if the <see cref="Sliced"/> property is true.
         /// </summary>
-        public IEnumerable<string> PreparationInformation
+        public override IEnumerable<string> PreparationInformation
         {
             get
             {

@@ -9,13 +9,21 @@ namespace SubHero.Data.Enums
     /// <summary>Represents the bread used for an entree.</summary>
     public enum BreadType
     {
-        /// <summary>Wheat bread.</summary>
+        /// <summary>
+        /// Wheat bread.
+        /// </summary>
         Wheat,
-        /// <summary>Wrap (tortilla style).</summary>
+        /// <summary>
+        /// Wrap (tortilla style).
+        /// </summary>
         Wrap,
-        /// <summary>Hoagie roll.</summary>
+        /// <summary>
+        /// Hoagie roll.
+        /// </summary>
         Hoagie,
-        /// <summary>Sourdough bread.</summary>
+        /// <summary>
+        /// Sourdough bread.
+        /// </summary>
         Sourdough
     }
 }
