@@ -6,14 +6,22 @@ using System.Threading.Tasks;
 
 namespace SubHero.Data.Enums
 {
-    /// <summary>Represents the size of a menu item.</summary>
+    /// <summary>
+    /// Represents the size of a menu item.
+    /// </summary>
     public enum SizeType
     {
-        /// <summary>Small size.</summary>
+        /// <summary>
+        /// Small size.
+        /// </summary>
         Small,
-        /// <summary>Medium size.</summary>
+        /// <summary>
+        /// Medium size.
+        /// </summary>
         Medium,
-        /// <summary>Large size.</summary>
+        /// <summary>
+        /// Large sixe
+        /// </summary>
         Large
     }
 }

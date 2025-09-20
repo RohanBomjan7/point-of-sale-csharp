@@ -7,13 +7,14 @@ using System.Threading.Tasks;
 namespace SubHero.Data.Sides
 {
     /// <summary>
-    /// Represents freshly baked cookies available in various flavors.
-    /// Customers can select between 2 and 6 cookies.
+    /// Represents freshly baked cookies offered as a side item.
+    /// Customers can choose a flavor and set the number of cookies (2–6).
+    /// Inherits from <see cref="Side"/>.
     /// </summary>
-    public class Cookies
+    public sealed class Cookies : Side
     {
         /// <summary>
-        /// Enumerates available cookie flavors.
+        /// Enumerates available cookie flavor options.
         /// </summary>
         public enum CookieType
         {
@@ -28,29 +29,19 @@ namespace SubHero.Data.Sides
         }
 
         /// <summary>
-        /// The name of this menu item.
-        /// </summary>
-        public string Name { get; } = "Cookies";
-
-        /// <summary>
-        /// A description of this menu item.
-        /// </summary>
-        public string Description => "Freshly baked cookies in a variety of flavors";
-
-        /// <summary>
         /// Gets or sets the cookie flavor.
         /// Defaults to <see cref="CookieType.ChocolateChip"/>.
         /// </summary>
         public CookieType Flavor { get; set; } = CookieType.ChocolateChip;
         /// <summary>
-        /// cooikie count
+        /// pr
         /// </summary>
         private uint _cookieCount = 2;
 
         /// <summary>
         /// Gets or sets the number of cookies.
-        /// Must be between 2 and 6 inclusive.
-        /// Attempts to set values outside the range are ignored.
+        /// Valid range: 2–6. Invalid values are ignored.
+        /// Defaults to <c>2</c>.
         /// </summary>
         public uint CookieCount
         {
@@ -58,84 +49,71 @@ namespace SubHero.Data.Sides
             set
             {
                 if (value >= 2 && value <= 6)
-                {
                     _cookieCount = value;
-                }
             }
         }
+
+        /// <summary>The display name of this side item.</summary>
+        public override string Name => "Cookies";
+
+        /// <summary>A short description of this side item.</summary>
+        public override string Description => "Freshly baked cookies in a variety of flavors";
 
         /// <summary>
         /// Gets the price of the cookies.
-        /// $3.00 per pair (2 cookies), plus $1.75 for an extra unpaired cookie.
-        /// </summary>
-        public decimal Price
-        {
-            get
-            {
-                decimal price = (CookieCount / 2) * 3.00m;
-                if (CookieCount % 2 == 1)
-                {
-                    price += 1.75m;
-                }
-                return price;
-            }
-        }
-
-        /// <summary>
-        /// Gets the calorie count of the cookies,
-        /// based on flavor and cookie count.
         /// <list type="bullet">
-        /// <item><description>Chocolate Chip: 180 per cookie</description></item>
-        /// <item><description>Oatmeal Raisin: 150 per cookie</description></item>
-        /// <item><description>Sugar: 160 per cookie</description></item>
-        /// <item><description>Peanut Butter: 190 per cookie</description></item>
+        ///   <item><description>Each pair of cookies costs $3.00.</description></item>
+        ///   <item><description>If the count is odd, the extra single cookie costs $1.75.</description></item>
         /// </list>
+        /// Example: 2 cookies = $3.00, 3 cookies = $4.75, 4 cookies = $6.00.
         /// </summary>
-        public uint Calories
+        public override decimal Price
         {
             get
             {
-                int perCookie = Flavor switch
-                {
-                    CookieType.ChocolateChip => 180,
-                    CookieType.OatmealRaisin => 150,
-                    CookieType.Sugar => 160,
-                    CookieType.PeanutButter => 190,
-                    _ => 180
-                };
-
-                return (uint)(perCookie * CookieCount);
+                var pairs = _cookieCount / 2;
+                var extra = _cookieCount % 2;
+                return pairs * 3.00m + extra * 1.75m;
             }
         }
 
         /// <summary>
-        /// Gets the preparation information for the cookies.
-        /// Format: "{CookieCount} {Flavor} Cookies".
+        /// Gets the total calories of the cookies.
+        /// Computed as <c>CookieCount × PerCookie(Flavor)</c>.
         /// </summary>
-        public IEnumerable<string> PreparationInformation
+        public override uint Calories => (uint)(_cookieCount * PerCookie(Flavor));
+
+        /// <summary>
+        /// Gets preparation information for the cookies.
+        /// Always includes the count and flavor in a string like "3 Chocolate Chip Cookies".
+        /// </summary>
+        public override IEnumerable<string> PreparationInformation
         {
             get
             {
-                var info = new List<string>
+                string flavor = Flavor switch
                 {
-                    $"{CookieCount} {FlavorDisplay(Flavor)} Cookies"
+                    CookieType.ChocolateChip => "Chocolate Chip",
+                    CookieType.OatmealRaisin => "Oatmeal Raisin",
+                    CookieType.PeanutButter => "Peanut Butter",
+                    _ => "Sugar"
                 };
-                return info;
+                return new[] { $"{_cookieCount} {flavor} Cookies" };
             }
         }
 
         /// <summary>
-        /// Converts a <see cref="CookieType"/> into a display string.
+        /// Gets the per-cookie calorie value for the given flavor.
         /// </summary>
         /// <param name="t">The cookie flavor.</param>
-        /// <returns>A user-friendly display string.</returns>
-        private static string FlavorDisplay(CookieType t) => t switch
+        /// <returns>The calories for a single cookie of that flavor.</returns>
+        private static int PerCookie(CookieType t) => t switch
         {
-            CookieType.ChocolateChip => "Chocolate Chip",
-            CookieType.OatmealRaisin => "Oatmeal Raisin",
-            CookieType.Sugar => "Sugar",
-            CookieType.PeanutButter => "Peanut Butter",
-            _ => t.ToString()
+            CookieType.ChocolateChip => 180,
+            CookieType.OatmealRaisin => 150,
+            CookieType.Sugar => 160,
+            CookieType.PeanutButter => 190,
+            _ => 0
         };
     }
 }
