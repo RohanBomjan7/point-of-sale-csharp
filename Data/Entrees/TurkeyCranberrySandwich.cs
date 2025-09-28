@@ -29,14 +29,6 @@ namespace SubHero.Data.Entrees
             // Optional (not included by default)
             Add(IngredientType.ProvoloneCheese, def: false, on: false);
         }
-        /// <summary>
-        /// provolonwcheese
-        /// </summary>
-        public bool ProvoloneCheese
-        {
-            get => Ingredients[IngredientType.ProvoloneCheese].Included;
-            set => Ingredients[IngredientType.ProvoloneCheese].Included = value;
-        }
 
         /// <summary>
         /// Gets the display name of this menu item.

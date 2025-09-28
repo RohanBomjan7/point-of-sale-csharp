@@ -35,65 +35,9 @@ namespace SubHero.Data.Entrees
             Add(IngredientType.Tomato, def: true, on: true);
             Add(IngredientType.RedOnion, def: true, on: true);
 
-            // Optional (non-default) adds
+            // Optional (non-default) adds: included = false, default = false
             Add(IngredientType.SwissCheese, def: false, on: false);
             Add(IngredientType.Avocado, def: false, on: false);
-        }
-
-        /// <summary>
-        /// Gets preparation instructions for the sandwich.
-        /// <list type="number">
-        ///   <item><description>If bread is not Hoagie (default), include "Use &lt;Bread&gt;" first.</description></item>
-        ///   <item><description>If bread is not Wrap, include the size next ("Small", "Medium", "Large").</description></item>
-        ///   <item><description>Add "Hold ..." for removed default ingredients.</description></item>
-        ///   <item><description>Add "Add ..." for optional ingredients that were added (Swiss cheese, avocado).</description></item>
-        /// </list>
-        /// </summary>
-        public override IEnumerable<string> PreparationInformation
-        {
-            get
-            {
-                var info = new List<string>();
-
-                if (Bread != BreadType.Hoagie)
-                    info.Add("Use " + BreadDisplay(Bread));
-
-                if (Bread != BreadType.Wrap)
-                    info.Add(Size.ToString());
-
-                foreach (var ing in Ingredients.Values)
-                {
-                    if (!ing.Included && ing.Default)
-                        info.Add("Hold " + ing.Name);
-                }
-
-                if (Ingredients[IngredientType.SwissCheese].Included)
-                    info.Add("Add Swiss Cheese");
-                if (Ingredients[IngredientType.Avocado].Included)
-                    info.Add("Add Avocado");
-
-                return info;
-            }
-        }
-
-        /// <summary>
-        /// Gets or sets a value indicating whether avocado is included in the sandwich.
-        /// Defaults to <c>false</c>.
-        /// </summary>
-        public bool Avocado
-        {
-            get => Ingredients[IngredientType.Avocado].Included;
-            set => Ingredients[IngredientType.Avocado].Included = value;
-        }
-
-        /// <summary>
-        /// Gets or sets a value indicating whether Swiss cheese is included in the sandwich.
-        /// Defaults to <c>false</c>.
-        /// </summary>
-        public bool SwissCheese
-        {
-            get => Ingredients[IngredientType.SwissCheese].Included;
-            set => Ingredients[IngredientType.SwissCheese].Included = value;
         }
 
         /// <summary>
@@ -142,19 +86,5 @@ namespace SubHero.Data.Entrees
         /// <param name="on"><c>true</c> if this ingredient is currently included; otherwise <c>false</c>.</param>
         private void Add(IngredientType t, bool def, bool on) =>
             Ingredients[t] = new IngredientItem(t) { Default = def, Included = on };
-
-        /// <summary>
-        /// Converts a bread type into a display string for preparation instructions.
-        /// </summary>
-        /// <param name="bread">The bread type.</param>
-        /// <returns>A display string representing the bread type.</returns>
-        private static string BreadDisplay(BreadType bread) => bread switch
-        {
-            BreadType.Wheat => "Wheat Bread",
-            BreadType.Sourdough => "Sourdough Bread",
-            BreadType.Hoagie => "Hoagie",
-            BreadType.Wrap => "Wrap",
-            _ => bread.ToString()
-        };
     }
 }

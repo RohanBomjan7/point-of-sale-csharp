@@ -137,7 +137,7 @@ namespace SubHero.Data.Entrees
                     SizeType.Large => 1.5,
                     _ => 1.0
                 };
-                return (uint)(total * scale);
+                return (uint)Math.Round(total * scale);
             }
         }
 

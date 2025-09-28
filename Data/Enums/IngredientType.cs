@@ -15,7 +15,7 @@ namespace SubHero.Data.Enums
         Lettuce, Tomato, RedOnion, Avocado, CranberrySauce, CreamCheese,
         ProvoloneCheese, Mayo, Sprouts, FetaCheese, KalamataOlives,
         Cucumber, RoastedRedPeppers, Salami, Pepperoni, Hummus,
-        ItalianDressing, RanchDressing, 
+        ItalianDressing, RanchDressing
     }
 }
 
