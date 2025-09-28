@@ -1,229 +1,153 @@
 ﻿using System;
 using System.Collections.Generic;
 using SubHero.Data.Enums;
+using SubHero.Data.Ingredients;
 
 namespace SubHero.Data.Entrees
 {
     /// <summary>
-    /// Classic club sandwich stacked high, with configurable bread and size.
-    /// Implements ingredient customizations, price adjustments, and calorie scaling.
+    /// Represents a classic club sub sandwich.
+    /// <para>
+    /// Defaults:
+    /// <list type="bullet">
+    ///   <item><description>Bread = <see cref="BreadType.Hoagie"/></description></item>
+    ///   <item><description>Size = <see cref="SizeType.Medium"/> (enforced by <see cref="Entree"/>)</description></item>
+    ///   <item><description>Default ingredients included: turkey, ham, bacon, cheddar cheese, chipotle mayo, lettuce, tomato, red onion</description></item>
+    ///   <item><description>Optional adds (not included by default): Swiss cheese, avocado</description></item>
+    /// </list>
+    /// </para>
     /// </summary>
-    public class ClubSub
+    public sealed class ClubSub : Entree
     {
         /// <summary>
-        /// This is a "sub": default bread is Hoagie.
+        /// Initializes a new instance of the <see cref="ClubSub"/> class
+        /// with hoagie bread and default ingredients included.
         /// </summary>
-        private BreadType _bread = BreadType.Hoagie;
-
-        /// <summary>
-        /// default size
-        /// </summary>
-        private SizeType _size = SizeType.Medium;
-
-        /// <summary>
-        /// The display name of this menu item.
-        /// </summary>
-        public string Name { get; } = "Club Sub";
-
-        /// <summary>
-        /// A short description of this menu item.
-        /// </summary>
-        public string Description => "Classic club sandwich stacked high";
-
-        /// <summary>Gets or sets whether turkey is included. Defaults to <c>true</c>.</summary>
-        public bool Turkey { get; set; } = true;
-
-        /// <summary>Gets or sets whether ham is included. Defaults to <c>true</c>.</summary>
-        public bool Ham { get; set; } = true;
-
-        /// <summary>Gets or sets whether bacon is included. Defaults to <c>true</c>.</summary>
-        public bool Bacon { get; set; } = true;
-
-        /// <summary>Gets or sets whether cheddar cheese is included. Defaults to <c>true</c>.</summary>
-        public bool CheddarCheese { get; set; } = true;
-
-        /// <summary>Gets or sets whether chipotle mayo is included. Defaults to <c>true</c>.</summary>
-        public bool ChipotleMayo { get; set; } = true;
-
-        /// <summary>Gets or sets whether lettuce is included. Defaults to <c>true</c>.</summary>
-        public bool Lettuce { get; set; } = true;
-
-        /// <summary>Gets or sets whether tomato is included. Defaults to <c>true</c>.</summary>
-        public bool Tomato { get; set; } = true;
-
-        /// <summary>Gets or sets whether red onion is included. Defaults to <c>true</c>.</summary>
-        public bool RedOnion { get; set; } = true;
-
-        /// <summary>Gets or sets whether Swiss cheese is added (non-default). Defaults to <c>false</c>.</summary>
-        public bool SwissCheese { get; set; } = false;
-
-        /// <summary>Gets or sets whether avocado is added (non-default). Defaults to <c>false</c>.</summary>
-        public bool Avocado { get; set; } = false;
-
-        /// <summary>
-        /// Gets or sets the bread choice. Default is <see cref="BreadType.Hoagie"/>.
-        /// Bread/size constraints are enforced; invalid changes are ignored.
-        /// If set to <see cref="BreadType.Wrap"/>, size is forced to <see cref="SizeType.Medium"/>.
-        /// </summary>
-        public BreadType Bread
+        public ClubSub() : base(BreadType.Hoagie)
         {
-            get => _bread;
-            set
-            {
-                if (IsBreadChangeAllowed(value, _size))
-                {
-                    _bread = value;
-                    // Wrap must always be Medium
-                    if (_bread == BreadType.Wrap && _size != SizeType.Medium)
-                        _size = SizeType.Medium;
-                }
-                // else: invalid bread change ignored
-            }
-        }
+            // Defaults: included = true, default = true
+            Add(IngredientType.Turkey, def: true, on: true);
+            Add(IngredientType.Ham, def: true, on: true);
+            Add(IngredientType.Bacon, def: true, on: true);
+            Add(IngredientType.CheddarCheese, def: true, on: true);
+            Add(IngredientType.ChipotleMayo, def: true, on: true);
+            Add(IngredientType.Lettuce, def: true, on: true);
+            Add(IngredientType.Tomato, def: true, on: true);
+            Add(IngredientType.RedOnion, def: true, on: true);
 
-        /// <summary>
-        /// Gets or sets the size of the sandwich. Default is <see cref="SizeType.Medium"/>.
-        /// Bread/size constraints are enforced; invalid changes are ignored.
-        /// </summary>
-        public SizeType Size
-        {
-            get => _size;
-            set
-            {
-                if (IsSizeChangeAllowed(_bread, value))
-                {
-                    _size = value;
-                }
-                // else: invalid size change ignored
-            }
-        }
-
-        /// <summary>
-        /// Gets the price of the sandwich.
-        /// <para>Medium baseline: $8.99.</para>
-        /// <para>Adjustments:</para>
-        /// <list type="bullet">
-        ///   <item><description>+ $1.00 if both cheeses (Swiss and Cheddar)</description></item>
-        ///   <item><description>+ $1.00 if avocado added</description></item>
-        ///   <item><description>Small: - $3.00 from medium</description></item>
-        ///   <item><description>Large: + $2.00 from medium</description></item>
-        /// </list>
-        /// Bread choice does not affect price.
-        /// </summary>
-        public decimal Price
-        {
-            get
-            {
-                decimal medium = 8.99m;
-
-                if (SwissCheese && CheddarCheese) medium += 1.00m;
-                if (Avocado) medium += 1.00m;
-
-                return Size switch
-                {
-                    SizeType.Small => medium - 3.00m,
-                    SizeType.Medium => medium,
-                    SizeType.Large => medium + 2.00m,
-                    _ => medium
-                };
-            }
-        }
-
-        /// <summary>
-        /// Gets the calorie count of the sandwich.
-        /// Includes bread base + ingredients, then scaled by size.
-        /// <para>Base bread calories:</para>
-        /// <list type="bullet">
-        ///   <item><description>Wrap: 220</description></item>
-        ///   <item><description>Wheat: 250</description></item>
-        ///   <item><description>Sourdough: 250</description></item>
-        ///   <item><description>Hoagie: 290</description></item>
-        /// </list>
-        /// <para>Size scaling:</para>
-        /// <list type="bullet">
-        ///   <item><description>Small: ×0.5</description></item>
-        ///   <item><description>Medium: ×1.0</description></item>
-        ///   <item><description>Large: ×1.5</description></item>
-        /// </list>
-        /// </summary>
-        public uint Calories
-        {
-            get
-            {
-                int baseBread = Bread switch
-                {
-                    BreadType.Wrap => 220,
-                    BreadType.Wheat => 250,
-                    BreadType.Sourdough => 250,
-                    BreadType.Hoagie => 290,
-                    _ => 290
-                };
-
-                int total = baseBread;
-
-                if (Turkey) total += 80;
-                if (Ham) total += 80;
-                if (Bacon) total += 100;
-                if (CheddarCheese) total += 80;
-                if (SwissCheese) total += 80;
-                if (ChipotleMayo) total += 100;
-                if (Lettuce) total += 5;
-                if (Tomato) total += 10;
-                if (RedOnion) total += 5;
-                if (Avocado) total += 100;
-
-                double scale = Size switch
-                {
-                    SizeType.Small => 0.5,
-                    SizeType.Medium => 1.0,
-                    SizeType.Large => 1.5,
-                    _ => 1.0
-                };
-
-                return (uint)Math.Round(total * scale);
-            }
+            // Optional (non-default) adds
+            Add(IngredientType.SwissCheese, def: false, on: false);
+            Add(IngredientType.Avocado, def: false, on: false);
         }
 
         /// <summary>
         /// Gets preparation instructions for the sandwich.
         /// <list type="number">
-        ///   <item><description>If bread is not Wrap, include size first.</description></item>
-        ///   <item><description>If bread is not Hoagie (default), include "Use &lt;Bread&gt;".</description></item>
-        ///   <item><description>Add "Hold ..." for excluded defaults.</description></item>
-        ///   <item><description>Add "Add ..." for optional non-defaults (Swiss cheese, avocado).</description></item>
+        ///   <item><description>If bread is not Hoagie (default), include "Use &lt;Bread&gt;" first.</description></item>
+        ///   <item><description>If bread is not Wrap, include the size next ("Small", "Medium", "Large").</description></item>
+        ///   <item><description>Add "Hold ..." for removed default ingredients.</description></item>
+        ///   <item><description>Add "Add ..." for optional ingredients that were added (Swiss cheese, avocado).</description></item>
         /// </list>
         /// </summary>
-        public IEnumerable<string> PreparationInformation
+        public override IEnumerable<string> PreparationInformation
         {
             get
             {
                 var info = new List<string>();
 
-                if (Bread != BreadType.Wrap) info.Add(Size.ToString());
-                if (Bread != BreadType.Hoagie) info.Add("Use " + BreadDisplay(Bread));
+                if (Bread != BreadType.Hoagie)
+                    info.Add("Use " + BreadDisplay(Bread));
 
-                if (!Turkey) info.Add("Hold Turkey");
-                if (!Ham) info.Add("Hold Ham");
-                if (!Bacon) info.Add("Hold Bacon");
-                if (!CheddarCheese) info.Add("Hold Cheddar Cheese");
-                if (!ChipotleMayo) info.Add("Hold Chipotle Mayo");
-                if (!Lettuce) info.Add("Hold Lettuce");
-                if (!Tomato) info.Add("Hold Tomato");
-                if (!RedOnion) info.Add("Hold Red Onion");
+                if (Bread != BreadType.Wrap)
+                    info.Add(Size.ToString());
 
-                if (SwissCheese) info.Add("Add Swiss Cheese");
-                if (Avocado) info.Add("Add Avocado");
+                foreach (var ing in Ingredients.Values)
+                {
+                    if (!ing.Included && ing.Default)
+                        info.Add("Hold " + ing.Name);
+                }
+
+                if (Ingredients[IngredientType.SwissCheese].Included)
+                    info.Add("Add Swiss Cheese");
+                if (Ingredients[IngredientType.Avocado].Included)
+                    info.Add("Add Avocado");
 
                 return info;
             }
         }
 
         /// <summary>
-        /// Converts a bread type into a display string per spec
-        /// ("Wheat Bread", "Sourdough Bread", "Hoagie", "Wrap").
+        /// Gets or sets a value indicating whether avocado is included in the sandwich.
+        /// Defaults to <c>false</c>.
         /// </summary>
-        /// <param name="bread">The bread type to convert.</param>
-        /// <returns>A user-friendly display string.</returns>
+        public bool Avocado
+        {
+            get => Ingredients[IngredientType.Avocado].Included;
+            set => Ingredients[IngredientType.Avocado].Included = value;
+        }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether Swiss cheese is included in the sandwich.
+        /// Defaults to <c>false</c>.
+        /// </summary>
+        public bool SwissCheese
+        {
+            get => Ingredients[IngredientType.SwissCheese].Included;
+            set => Ingredients[IngredientType.SwissCheese].Included = value;
+        }
+
+        /// <summary>
+        /// Gets the display name of this menu item.
+        /// </summary>
+        public override string Name => "Club Sub";
+
+        /// <summary>
+        /// Gets a short description of this menu item.
+        /// </summary>
+        public override string Description => "Classic club sandwich stacked high";
+
+        /// <summary>
+        /// Gets the medium baseline price for this specialty item.
+        /// <para>
+        /// Price rules:
+        /// <list type="bullet">
+        ///   <item><description>Base = $8.99</description></item>
+        ///   <item><description>+ $1.00 if both cheeses (cheddar and Swiss) are included</description></item>
+        ///   <item><description>+ $1.00 if avocado is included</description></item>
+        ///   <item><description>Size scaling applied by <see cref="Entree.Price"/></description></item>
+        /// </list>
+        /// </para>
+        /// </summary>
+        protected override decimal MediumBasePrice
+        {
+            get
+            {
+                decimal m = 8.99m;
+
+                bool cheddar = Ingredients[IngredientType.CheddarCheese].Included;
+                bool swiss = Ingredients[IngredientType.SwissCheese].Included;
+                if (cheddar && swiss) m += 1.00m;
+
+                if (Ingredients[IngredientType.Avocado].Included) m += 1.00m;
+
+                return m;
+            }
+        }
+
+        /// <summary>
+        /// Registers an ingredient for this sandwich with default and current inclusion values.
+        /// </summary>
+        /// <param name="t">The ingredient type.</param>
+        /// <param name="def"><c>true</c> if this ingredient is part of the default recipe; otherwise <c>false</c>.</param>
+        /// <param name="on"><c>true</c> if this ingredient is currently included; otherwise <c>false</c>.</param>
+        private void Add(IngredientType t, bool def, bool on) =>
+            Ingredients[t] = new IngredientItem(t) { Default = def, Included = on };
+
+        /// <summary>
+        /// Converts a bread type into a display string for preparation instructions.
+        /// </summary>
+        /// <param name="bread">The bread type.</param>
+        /// <returns>A display string representing the bread type.</returns>
         private static string BreadDisplay(BreadType bread) => bread switch
         {
             BreadType.Wheat => "Wheat Bread",
@@ -232,36 +156,5 @@ namespace SubHero.Data.Entrees
             BreadType.Wrap => "Wrap",
             _ => bread.ToString()
         };
-
-        /// <summary>
-        /// Determines whether a bread change is allowed given the current size.
-        /// </summary>
-        /// <param name="newBread">The proposed bread type.</param>
-        /// <param name="currentSize">The current size of the item.</param>
-        /// <returns><c>true</c> if the bread change is permitted; otherwise, <c>false</c>.</returns>
-        private static bool IsBreadChangeAllowed(BreadType newBread, SizeType currentSize) => newBread switch
-        {
-            BreadType.Wrap => currentSize == SizeType.Medium,                              // Wrap must be Medium
-            BreadType.Wheat => currentSize != SizeType.Large,                              // Wheat: Small/Medium
-            BreadType.Sourdough => currentSize != SizeType.Large,                          // Sourdough: Small/Medium
-            BreadType.Hoagie => true,                                                      // Hoagie: any size
-            _ => true
-        };
-
-        /// <summary>
-        /// Determines whether a size change is allowed given the current bread.
-        /// </summary>
-        /// <param name="currentBread">The bread type currently in use.</param>
-        /// <param name="newSize">The proposed size.</param>
-        /// <returns><c>true</c> if the size change is permitted; otherwise, <c>false</c>.</returns>
-        private static bool IsSizeChangeAllowed(BreadType currentBread, SizeType newSize) => currentBread switch
-        {
-            BreadType.Wrap => newSize == SizeType.Medium,                                  // Wrap must be Medium
-            BreadType.Wheat => newSize == SizeType.Small || newSize == SizeType.Medium,    // Wheat: Small/Medium
-            BreadType.Sourdough => newSize == SizeType.Small || newSize == SizeType.Medium,// Sourdough: Small/Medium
-            BreadType.Hoagie => true,                                                      // Hoagie: any size
-            _ => true
-        };
     }
 }
-

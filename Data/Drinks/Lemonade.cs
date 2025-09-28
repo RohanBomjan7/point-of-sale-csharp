@@ -8,50 +8,46 @@ using SubHero.Data.Enums;
 namespace SubHero.Data.Drinks
 {
     /// <summary>
-    /// Represents freshly squeezed lemonade available in classic or strawberry flavors,
-    /// with configurable size and ice.
+    /// Represents a freshly squeezed lemonade menu item,
+    /// available in classic or strawberry flavor.
+    /// Inherits common drink behavior from <see cref="Drink"/>.
     /// </summary>
-    public class Lemonade
+    public sealed class Lemonade : Drink
     {
         /// <summary>
-        /// The name of this menu item.
+        /// Creates a new Lemonade with size Medium and ice included by default.
         /// </summary>
-        public string Name { get; } = "Lemonade";
+        public Lemonade()
+        {
+            Size = SizeType.Medium;
+            Ice = true;
+            Strawberry = false; // classic by default
+        }
+
+        /// <summary>The display name.</summary>
+        public override string Name => "Lemonade";
+
+        /// <summary>A short description.</summary>
+        public override string Description => "Freshly squeezed lemonade in classic or strawberry flavors";
 
         /// <summary>
-        /// A description of this menu item.
+        /// Whether the lemonade is strawberry flavored.
+        /// Defaults to <c>false</c> (classic).
         /// </summary>
-        public string Description => "Freshly squeezed lemonade in classic or strawberry flavors";
+        public bool Strawberry { get; set; }
 
         /// <summary>
-        /// Gets or sets a value indicating whether the drink includes ice.
+        /// Whether the drink includes ice.
         /// Defaults to <c>true</c>.
         /// </summary>
-        public bool Ice { get; set; } = true;
+        public bool Ice { get; set; }
 
         /// <summary>
-        /// Gets or sets a value indicating whether the lemonade is strawberry flavored.
-        /// Defaults to <c>false</c> (classic flavor).
+        /// Price with size scaling.
+        /// Medium base price: $3.00 (classic), $3.50 (strawberry).
+        /// Small = −$0.25, Medium = base, Large = +$0.50.
         /// </summary>
-        public bool Strawberry { get; set; } = false;
-
-        /// <summary>
-        /// Gets or sets the size of the lemonade.
-        /// Defaults to <see cref="SizeType.Medium"/>.
-        /// </summary>
-        public SizeType Size { get; set; } = SizeType.Medium;
-
-        /// <summary>
-        /// Gets the price of the lemonade.
-        /// The medium price is the Milestone 1 baseline (classic: $3.00, strawberry: $3.50).
-        /// Size adjustments apply relative to the medium price.
-        /// <list type="bullet">
-        /// <item><description>Small: -$0.25</description></item>
-        /// <item><description>Medium: baseline (classic $3.00 / strawberry $3.50)</description></item>
-        /// <item><description>Large: +$0.50</description></item>
-        /// </list>
-        /// </summary>
-        public decimal Price
+        public override decimal Price
         {
             get
             {
@@ -67,11 +63,10 @@ namespace SubHero.Data.Drinks
         }
 
         /// <summary>
-        /// Gets the calorie count of the lemonade based on flavor and size.
-        /// Medium baseline calories (20 oz): classic = 160, strawberry = 200.
-        /// Sizes scale linearly by ounces (Small=16 oz, Medium=20 oz, Large=32 oz).
+        /// Calories scaled by ounces (Small=16, Medium=20, Large=32).
+        /// Medium baseline: 160 (classic), 200 (strawberry).
         /// </summary>
-        public uint Calories
+        public override uint Calories
         {
             get
             {
@@ -88,12 +83,10 @@ namespace SubHero.Data.Drinks
         }
 
         /// <summary>
-        /// Gets the preparation information for the lemonade.
-        /// Always includes the size as the first item.
-        /// Adds "Add Strawberry" if <see cref="Strawberry"/> is <c>true</c>,
-        /// and "Hold Ice" if <see cref="Ice"/> is <c>false</c>.
+        /// Preparation info includes size, "Add Strawberry" if flavored,
+        /// and "Hold Ice" if excluded.
         /// </summary>
-        public IEnumerable<string> PreparationInformation
+        public override IEnumerable<string> PreparationInformation
         {
             get
             {

@@ -1,0 +1,52 @@
+﻿namespace SubHero.DataTests.DrinkTests
+{
+    /// <summary>
+    /// Unit tests for the <see cref="IcedTea"/> class, 
+    /// verifying interface compliance, pricing, and calorie calculations.
+    /// </summary>
+    public class IcedTeaUnitTests
+    {
+        /// <summary>
+        /// Ensures that <see cref="IcedTea"/> can be assigned 
+        /// to both <see cref="IMenuItem"/> and <see cref="Drink"/>.
+        /// </summary>
+        /// <returns>
+        /// The test passes if a <see cref="IcedTea"/> instance 
+        /// is assignable to both interfaces without error.
+        /// </returns>
+        [Fact]
+        public void Assignable()
+        {
+            var t = new IcedTea();
+            Assert.IsAssignableFrom<IMenuItem>(t);
+            Assert.IsAssignableFrom<Drink>(t);
+        }
+
+        /// <summary>
+        /// Verifies that the <see cref="IcedTea.Price"/> and 
+        /// <see cref="IcedTea.Calories"/> properties return 
+        /// correct values for given sizes and sweetness options.
+        /// </summary>
+        /// <param name="s">The drink size being tested.</param>
+        /// <param name="sweet">Indicates whether the tea is sweetened.</param>
+        /// <param name="price">The expected price for the given size and sweetness.</param>
+        /// <param name="cals">The expected calories for the given size and sweetness.</param>
+        /// <returns>
+        /// The test passes if the <see cref="Price"/> and <see cref="Calories"/> 
+        /// values match the expected results.
+        /// </returns>
+        [Theory]
+        [InlineData(SizeType.Small, true, 2.25, 144u)]   // sweet: 180 @ 20oz → 16oz scale
+        [InlineData(SizeType.Medium, true, 2.50, 180u)]
+        [InlineData(SizeType.Large, true, 3.00, 288u)]
+        [InlineData(SizeType.Small, false, 2.25, 4u)]
+        [InlineData(SizeType.Medium, false, 2.50, 5u)]
+        [InlineData(SizeType.Large, false, 3.00, 8u)]
+        public void PriceAndCalories(SizeType s, bool sweet, decimal price, uint cals)
+        {
+            var t = new IcedTea { Size = s, Sweet = sweet };
+            Assert.Equal(price, t.Price);
+            Assert.Equal(cals, t.Calories);
+        }
+    }
+}

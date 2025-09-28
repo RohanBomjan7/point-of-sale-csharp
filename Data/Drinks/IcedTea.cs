@@ -8,72 +8,58 @@ using SubHero.Data.Enums;
 namespace SubHero.Data.Drinks
 {
     /// <summary>
-    /// Represents freshly brewed iced tea with customizable options
-    /// for size, sweetness, and ice.
+    /// Represents an iced tea drink option.
+    /// Supports customization of sweetness and ice,
+    /// and calculates price and calories based on size and options.
     /// </summary>
-    public class IcedTea
+    public sealed class IcedTea : Drink
     {
         /// <summary>
-        /// The name of this menu item.
-        /// </summary>
-        public string Name { get; } = "Iced Tea";
-
-        /// <summary>
-        /// A description of this menu item.
-        /// </summary>
-        public string Description => "Freshly brewed iced tea with choice of sweetness";
-
-        /// <summary>
-        /// Gets or sets a value indicating whether the tea includes ice.
+        /// Gets or sets whether ice is included in the drink.
         /// Defaults to <c>true</c>.
         /// </summary>
         public bool Ice { get; set; } = true;
 
         /// <summary>
-        /// Gets or sets a value indicating whether the tea is sweetened.
-        /// Defaults to <c>true</c> (sweetened). If <c>false</c>, the tea is unsweetened.
+        /// Gets or sets whether the tea is sweetened.
+        /// Defaults to <c>true</c>.
         /// </summary>
         public bool Sweet { get; set; } = true;
 
         /// <summary>
-        /// Gets or sets the size of the iced tea.
-        /// Defaults to <see cref="SizeType.Medium"/>.
+        /// Gets the name of the drink.
         /// </summary>
-        public SizeType Size { get; set; } = SizeType.Medium;
+        public override string Name => "Iced Tea";
 
         /// <summary>
-        /// Gets the price of the iced tea.
-        /// <list type="bullet">
-        /// <item><description>Small: $2.25</description></item>
-        /// <item><description>Medium: $2.50</description></item>
-        /// <item><description>Large: $3.00</description></item>
-        /// </list>
+        /// Gets a description of the drink.
         /// </summary>
-        public decimal Price
-        {
-            get
+        public override string Description => "Freshly brewed iced tea with choice of sweetness";
+
+        /// <summary>
+        /// Gets the price of the iced tea based on its <see cref="Drink.Size"/>.
+        /// </summary>
+        /// <value>
+        /// Small = $2.25, Medium = $2.50, Large = $3.00.
+        /// Defaults to $2.50 if size is invalid.
+        /// </value>
+        public override decimal Price =>
+            Size switch
             {
-                decimal medium = 2.50m;
-                return Size switch
-                {
-                    SizeType.Small => medium - 0.25m,
-                    SizeType.Medium => medium,
-                    SizeType.Large => medium + 0.50m,
-                    _ => medium
-                };
-            }
-        }
+                SizeType.Small => 2.25m,   // 25¢ less than medium
+                SizeType.Medium => 2.50m,
+                SizeType.Large => 3.00m,   // 50¢ more than medium
+                _ => 2.50m
+            };
 
         /// <summary>
-        /// Gets the number of calories in the iced tea.
-        /// Based on sweetness and scaled by size:
-        /// <list type="bullet">
-        /// <item><description>Medium baseline: 180 calories (sweet), 5 calories (unsweetened)</description></item>
-        /// <item><description>Small: scaled to 16 oz (out of 20)</description></item>
-        /// <item><description>Large: scaled to 32 oz (out of 20)</description></item>
-        /// </list>
+        /// Gets the calorie count of the iced tea based on its size and sweetness.
         /// </summary>
-        public uint Calories
+        /// <value>
+        /// Sweetened medium = 180 calories, unsweetened medium = 5 calories.
+        /// Small and large sizes scale calories proportionally.
+        /// </value>
+        public override uint Calories
         {
             get
             {
@@ -90,18 +76,14 @@ namespace SubHero.Data.Drinks
         }
 
         /// <summary>
-        /// Gets the preparation information for the iced tea.
-        /// Always includes:
-        /// <list type="number">
-        /// <item><description>The size ("Small", "Medium", or "Large")</description></item>
-        /// </list>
-        /// Adds:
-        /// <list type="bullet">
-        /// <item><description>"Unsweetened" if <see cref="Sweet"/> is <c>false</c></description></item>
-        /// <item><description>"Hold Ice" if <see cref="Ice"/> is <c>false</c></description></item>
-        /// </list>
+        /// Gets the preparation information for the iced tea,
+        /// including size, sweetness, and ice preference.
         /// </summary>
-        public IEnumerable<string> PreparationInformation
+        /// <returns>
+        /// A sequence of preparation instructions such as size, 
+        /// "Unsweetened", or "Hold Ice".
+        /// </returns>
+        public override IEnumerable<string> PreparationInformation
         {
             get
             {
