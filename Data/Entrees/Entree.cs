@@ -137,7 +137,7 @@ namespace SubHero.Data.Entrees
                     SizeType.Large => 1.5,
                     _ => 1.0
                 };
-                return (uint)Math.Round(total * scale);
+                return (uint)Math.Floor(total * scale);
             }
         }
 
@@ -151,17 +151,28 @@ namespace SubHero.Data.Entrees
             get
             {
                 var info = new List<string>();
-                if (Bread != BreadType.Wrap) info.Add(Size.ToString());
-                if (Bread != DefaultBread) info.Add("Use " + BreadDisplay(Bread));
 
-                foreach (var ing in Ingredients.Values.OrderBy(i => i.Name))
+                // 1) Bread override FIRST (if not the default for this entree)
+                if (Bread != DefaultBread)
+                    info.Add("Use " + BreadDisplay(Bread));
+
+                // 2) Size SECOND (only when bread != Wrap)
+                if (Bread != BreadType.Wrap)
+                    info.Add(Size.ToString());
+
+                // 3) Then add hold/add instructions for ingredients
+                foreach (var ing in Ingredients.Values)
                 {
-                    if (ing.Included && !ing.Default) info.Add("Add " + ing.Name);
-                    if (!ing.Included && ing.Default) info.Add("Hold " + ing.Name);
+                    if (!ing.Included && ing.Default)
+                        info.Add("Hold " + ing.Name);
+                    else if (ing.Included && !ing.Default)
+                        info.Add("Add " + ing.Name);
                 }
+
                 return info;
             }
         }
+
 
         /// <summary>
         /// Determines whether changing to the specified bread is allowed

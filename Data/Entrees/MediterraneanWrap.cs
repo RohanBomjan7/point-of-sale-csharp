@@ -42,6 +42,22 @@ namespace SubHero.Data.Entrees
         /// Gets a short description of this menu item.
         /// </summary>
         public override string Description => "A vegetarian Mediterranean-style wrap";
+        /// <summary>
+        /// short discripyion
+        /// </summary>
+        public bool Hummus
+        {
+            get => Ingredients[IngredientType.Hummus].Included;
+            set => Ingredients[IngredientType.Hummus].Included = value;
+        }
+        /// <summary>
+        /// italian
+        /// </summary>
+        public bool ItalianDressing
+        {
+            get => Ingredients[IngredientType.ItalianDressing].Included;
+            set => Ingredients[IngredientType.ItalianDressing].Included = value;
+        }
 
         /// <summary>
         /// Gets the medium baseline price for this specialty wrap.

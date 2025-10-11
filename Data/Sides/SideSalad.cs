@@ -30,6 +30,30 @@ namespace SubHero.Data.Sides
             // Optional ingredient (not included by default)
             Add(IngredientType.Avocado, def: false, on: false);
         }
+        /// <summary>
+        /// tomato
+        /// </summary>
+        public bool Tomato
+        {
+            get => Ingredients[IngredientType.Tomato].Included;
+            set => Ingredients[IngredientType.Tomato].Included = value;
+        }
+        /// <summary>
+        /// red
+        /// </summary>
+        public bool RedOnion
+        {
+            get => Ingredients[IngredientType.RedOnion].Included;
+            set => Ingredients[IngredientType.RedOnion].Included = value;
+        }
+        /// <summary>
+        /// avocado
+        /// </summary>
+        public bool Avocado
+        {
+            get => Ingredients[IngredientType.Avocado].Included;
+            set => Ingredients[IngredientType.Avocado].Included = value;
+        }
 
         /// <summary>
         /// Gets the ingredient collection for this side salad.
@@ -97,14 +121,33 @@ namespace SubHero.Data.Sides
             get
             {
                 var info = new List<string>();
-                foreach (var ing in Ingredients.Values.OrderBy(i => i.Name))
+
+                // fixed order for default items
+                var defaultOrder = new[]
                 {
-                    if (ing.Included && !ing.Default) info.Add("Add " + ing.Name);
-                    if (!ing.Included && ing.Default) info.Add("Hold " + ing.Name);
+            IngredientType.Tomato,
+            IngredientType.RedOnion,
+            IngredientType.Cucumber,
+            IngredientType.FetaCheese,
+            IngredientType.RanchDressing
+        };
+
+                foreach (var t in defaultOrder)
+                {
+                    var ing = Ingredients[t];
+                    if (ing.Default && !ing.Included)
+                        info.Add("Hold " + ing.Name);
                 }
+
+                // non-default adds (only Avocado for salad)
+                var avocado = Ingredients[IngredientType.Avocado];
+                if (!avocado.Default && avocado.Included)
+                    info.Add("Add " + avocado.Name);
+
                 return info;
             }
         }
+
 
         /// <summary>
         /// Helper to register an ingredient with its default and included state.

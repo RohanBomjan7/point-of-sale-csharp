@@ -44,6 +44,7 @@ namespace SubHero.Data.Sides
         /// Defaults to an empty sequence if not overridden.
         /// </summary>
         public virtual IEnumerable<string> PreparationInformation => [];
+
     }
 }
 

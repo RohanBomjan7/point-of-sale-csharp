@@ -49,7 +49,22 @@ namespace SubHero.Data.Entrees
         /// Gets a short description of this menu item.
         /// </summary>
         public override string Description => "Classic club sandwich stacked high";
-
+        /// <summary>
+        /// swisss
+        /// </summary>
+        public bool SwissCheese
+        {
+            get => Ingredients[IngredientType.SwissCheese].Included;
+            set => Ingredients[IngredientType.SwissCheese].Included = value;
+        }
+        /// <summary>
+        /// avocado
+        /// </summary>
+        public bool Avocado
+        {
+            get => Ingredients[IngredientType.Avocado].Included;
+            set => Ingredients[IngredientType.Avocado].Included = value;
+        }
         /// <summary>
         /// Gets the medium baseline price for this specialty item.
         /// <para>
