@@ -48,5 +48,14 @@
             Assert.Equal(price, t.Price);
             Assert.Equal(cals, t.Calories);
         }
+        /// <summary>
+        /// ToString
+        /// </summary>
+        [Fact]
+        public void ToStringReturnsName()
+        {
+            var x = new IcedTea();
+            Assert.Equal(x.Name, x.ToString());
+        }
     }
 }

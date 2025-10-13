@@ -10,7 +10,10 @@ EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Docs", "Docs", "{02EA681E-C7D8-13C7-8484-4AC65E1B71E8}"
 	ProjectSection(SolutionItems) = preProject
 		Final UML Visio-ms4.pdf = Final UML Visio-ms4.pdf
+		SubHero.PointOfSale - Milestone 5.pdf = SubHero.PointOfSale - Milestone 5.pdf
 	EndProjectSection
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PointOfSale", "PointOfSale\PointOfSale.csproj", "{DA4B12ED-169A-4ABD-B730-4AFB2A7468EF}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -26,6 +29,10 @@ Global
 		{D22DFAC6-2414-46B5-B77C-8E6ACC22AE59}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{D22DFAC6-2414-46B5-B77C-8E6ACC22AE59}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{D22DFAC6-2414-46B5-B77C-8E6ACC22AE59}.Release|Any CPU.Build.0 = Release|Any CPU
+		{DA4B12ED-169A-4ABD-B730-4AFB2A7468EF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{DA4B12ED-169A-4ABD-B730-4AFB2A7468EF}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{DA4B12ED-169A-4ABD-B730-4AFB2A7468EF}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{DA4B12ED-169A-4ABD-B730-4AFB2A7468EF}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

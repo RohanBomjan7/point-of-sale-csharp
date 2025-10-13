@@ -59,5 +59,14 @@
             Assert.Equal(1.75m, a.Price);
             Assert.Contains("Sliced", a.PreparationInformation.ToList());
         }
+        /// <summary>
+        /// ToString
+        /// </summary>
+        [Fact]
+        public void ToStringReturnsName()
+        {
+            var x = new Apple();
+            Assert.Equal(x.Name, x.ToString());
+        }
     }
 }

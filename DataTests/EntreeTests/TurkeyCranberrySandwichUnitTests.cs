@@ -42,5 +42,14 @@
             e.Ingredients[IngredientType.ProvoloneCheese].Included = true;
             Assert.Equal(9.49m, e.Price);    // +$1 when BOTH cheeses
         }
+        /// <summary>
+        /// ToString
+        /// </summary>
+        [Fact]
+        public void ToStringReturnsName()
+        {
+            var x = new TurkeyCranberrySandwich();
+            Assert.Equal(x.Name, x.ToString());
+        }
     }
 }

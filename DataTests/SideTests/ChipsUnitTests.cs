@@ -47,5 +47,14 @@
             Assert.Equal(cals, c.Calories);
             Assert.Contains(label, c.PreparationInformation.ToList());
         }
+        /// <summary>
+        /// ToString
+        /// </summary>
+        [Fact]
+        public void ToStringReturnsName()
+        {
+            var x = new Chips();
+            Assert.Equal(x.Name, x.ToString());
+        }
     }
 }

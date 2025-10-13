@@ -126,5 +126,15 @@
             e.Size = SizeType.Small; // small is medium - $3.00  ⇒ 10.99 - 3.00 = 7.99
             Assert.Equal(7.99m, e.Price);
         }
+        /// <summary>
+        /// tostring
+        /// </summary>
+        [Fact]
+        public void ToStringReturnsName()
+        {
+            var x = new ClubSub();
+            Assert.Equal(x.Name, x.ToString());
+        }
+
     }
 }

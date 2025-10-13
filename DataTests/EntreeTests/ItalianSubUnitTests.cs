@@ -40,5 +40,14 @@
             Assert.Equal(SizeType.Medium, e.Size);
             Assert.Equal(10.99m, e.Price);
         }
+        /// <summary>
+        /// tostring
+        /// </summary>
+        [Fact]
+        public void ToStringReturnsName()
+        {
+            var x = new ItalianSub();
+            Assert.Equal(x.Name, x.ToString());
+        }
     }
 }

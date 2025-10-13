@@ -42,5 +42,14 @@
             s.Ingredients[IngredientType.Avocado].Included = false;
             Assert.Equal(4.99m, s.Price);
         }
+        /// <summary>
+        /// ToString
+        /// </summary>
+        [Fact]
+        public void ToStringReturnsName()
+        {
+            var x = new SideSalad();
+            Assert.Equal(x.Name, x.ToString());
+        }
     }
 }

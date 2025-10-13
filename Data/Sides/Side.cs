@@ -45,6 +45,12 @@ namespace SubHero.Data.Sides
         /// </summary>
         public virtual IEnumerable<string> PreparationInformation => [];
 
+        /// <summary>
+        /// Returns the display name of this menu item for the GUI lists
+        /// </summary>
+        /// <returns>s</returns>
+        public override string ToString() => Name;
+
     }
 }
 

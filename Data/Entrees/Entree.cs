@@ -218,6 +218,12 @@ namespace SubHero.Data.Entrees
             BreadType.Wrap => "Wrap",
             _ => b.ToString()
         };
+
+        /// <summary>
+        /// Returns the display name of this menu item for the GUI lists
+        /// </summary>
+        /// <returns>s</returns>
+        public override string ToString() => Name;
     }
 }
 

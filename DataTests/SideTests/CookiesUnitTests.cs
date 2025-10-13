@@ -98,5 +98,14 @@
             var x = new Cookies { Flavor = Cookies.CookieType.OatmealRaisin, CookieCount = 3 };
             Assert.Contains("3 Oatmeal Raisin Cookies", x.PreparationInformation.ToList());
         }
+        /// <summary>
+        /// cookies tostring tests
+        /// </summary>
+        [Fact]
+        public void ToStringReturnsName()
+        {
+            var x = new Cookies();
+            Assert.Equal(x.Name, x.ToString());
+        }
     }
 }

@@ -55,5 +55,14 @@
             var sum = c.SandwichChoice.Price + c.SideChoice.Price + c.DrinkChoice.Price;
             Assert.Equal(decimal.Round(sum * 0.8m, 2), c.Price);
         }
+        /// <summary>
+        /// ToString
+        /// </summary>
+        [Fact]
+        public void ToStringReturnsName()
+        {
+            var x = new Combo();
+            Assert.Equal(x.Name, x.ToString());
+        }
     }
 }

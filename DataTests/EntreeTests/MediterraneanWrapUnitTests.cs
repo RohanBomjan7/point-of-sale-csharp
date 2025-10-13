@@ -41,5 +41,14 @@
             e.Ingredients[IngredientType.Avocado].Included = true;          // +$1 on medium
             Assert.Equal(8.99m, e.Price);
         }
+        /// <summary>
+        /// ToString
+        /// </summary>
+        [Fact]
+        public void ToStringReturnsName()
+        {
+            var x = new MediterraneanWrap();
+            Assert.Equal(x.Name, x.ToString());
+        }
     }
 }

@@ -1,0 +1,82 @@
+﻿<Window x:Class="SubHero.PointOfSale.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:SubHero.PointOfSale"
+        mc:Ignorable="d"
+        Title="Sub Hero"
+        Width="1080" Height="720">
+
+    <Window.Resources>
+        <!-- same rounded look for bottom action buttons -->
+        <Style x:Key="FooterButton" TargetType="Button" BasedOn="{x:Null}">
+            <Setter Property="Height" Value="50"/>
+            <Setter Property="Width"  Value="220"/>
+            <Setter Property="Margin" Value="16,12"/>
+            <Setter Property="FontSize" Value="16"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="#333"/>
+            <Setter Property="Background" Value="#E6E6E6"/>
+            <Setter Property="BorderBrush" Value="#B8B8B8"/>
+            <Setter Property="BorderThickness" Value="1.5"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd"
+                                CornerRadius="12"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#DCDCDC"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#D0D0D0"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="12">
+        <!-- two columns: menu (left), summary (right) -->
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="3*" />
+            <ColumnDefinition Width="2*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- two rows: content + footer -->
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="88" />
+        </Grid.RowDefinitions>
+
+        <!-- LEFT: menu tiles -->
+        <local:MenuItemSelectionControl x:Name="Menu"
+                                        Grid.Row="0" Grid.Column="0"
+                                        Margin="8"/>
+
+        <!-- RIGHT: order summary -->
+        <local:OrderSummaryControl x:Name="Summary"
+                                   Grid.Row="0" Grid.Column="1"
+                                   Margin="8"/>
+
+        <!-- BOTTOM: three large rounded buttons -->
+        <StackPanel Grid.Row="1" Grid.ColumnSpan="2"
+                    Orientation="Horizontal"
+                    HorizontalAlignment="Left">
+            <Button Style="{StaticResource FooterButton}" Content="Cancel Order"
+                    Click="CancelOrder_Click"/>
+            <Button Style="{StaticResource FooterButton}" Content="Back to Menu"
+                    Click="BackToMenu_Click"/>
+            <Button Style="{StaticResource FooterButton}" Content="Complete Order"
+                    Click="CompleteOrder_Click"/>
+        </StackPanel>
+    </Grid>
+</Window>

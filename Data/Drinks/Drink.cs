@@ -69,5 +69,10 @@ namespace SubHero.Data.Drinks
         /// more details (e.g., ice, flavor, sweetness).
         /// </summary>
         public virtual IEnumerable<string> PreparationInformation => new[] { Size.ToString() };
+        /// <summary>
+        /// Returns the display name of this menu item for the GUI lists
+        /// </summary>
+        /// <returns>s</returns>
+        public override string ToString()=> Name;
     }
 }

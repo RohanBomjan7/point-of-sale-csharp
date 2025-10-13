@@ -65,5 +65,14 @@
             Assert.Contains("Orange Fanta", pi);
             Assert.Contains("Hold Ice", pi);
         }
+        /// <summary>
+        /// ToString
+        /// </summary>
+        [Fact]
+        public void ToStringReturnsName()
+        {
+            var x = new FountainDrink();
+            Assert.Equal(x.Name, x.ToString());
+        }
     }
 }

@@ -38,5 +38,14 @@
             Assert.Equal(BreadType.Sourdough, e.Bread);
             Assert.Equal(7.99m, e.Price);
         }
+        /// <summary>
+        /// ToString
+        /// </summary>
+        [Fact]
+        public void ToStringReturnsName()
+        {
+            var x = new VeggieSandwich();
+            Assert.Equal(x.Name, x.ToString());
+        }
     }
 }

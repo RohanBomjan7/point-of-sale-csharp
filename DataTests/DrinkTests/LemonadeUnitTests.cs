@@ -107,5 +107,15 @@
             var x = new Lemonade { Size = SizeType.Medium, Strawberry = false, Ice = false };
             Assert.Equal(new[] { "Medium", "Hold Ice" }, x.PreparationInformation);
         }
+
+        /// <summary>
+        /// Drinks/LemonadeUnitTests
+        /// </summary>
+        [Fact]
+        public void ToStringReturnsName()
+        {
+            var x = new Lemonade();
+            Assert.Equal(x.Name, x.ToString());
+        }
     }
 }

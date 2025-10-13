@@ -107,6 +107,12 @@ namespace SubHero.Data
                 return info;
             }
         }
+
+        /// <summary>
+        /// Returns the display name of this menu item for the GUI lists
+        /// </summary>
+        /// <returns>s</returns>
+        public override string ToString() => Name;
     }
 }
 

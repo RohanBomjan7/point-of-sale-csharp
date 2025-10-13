@@ -1,0 +1,124 @@
+﻿<UserControl x:Class="SubHero.PointOfSale.MenuItemSelectionControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d">
+
+    <UserControl.Resources>
+
+        <!-- Neutrals -->
+        <SolidColorBrush x:Key="BtnBg"        Color="#E3E3E3"/>
+        <SolidColorBrush x:Key="BtnBgHover"   Color="#D7D7D7"/>
+        <SolidColorBrush x:Key="BtnBgPressed" Color="#C9C9C9"/>
+        <SolidColorBrush x:Key="BtnBorder"    Color="#B5B5B5"/>
+        <SolidColorBrush x:Key="BtnDisabled"  Color="#F1F1F1"/>
+        <SolidColorBrush x:Key="BtnText"      Color="#333333"/>
+
+        <!-- Rounded, stretch-to-column, wrapping label -->
+        <Style x:Key="MenuTileButton" TargetType="Button">
+            <!-- let the grid column decide the width -->
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="Height" Value="46"/>
+            <Setter Property="Margin" Value="12,10"/>
+            <Setter Property="Padding" Value="12,10"/>
+            <Setter Property="FontSize" Value="16"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="{StaticResource BtnText}"/>
+            <Setter Property="Background" Value="{StaticResource BtnBg}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BtnBorder}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+
+            <!-- make the button show a wrapping, centered TextBlock for its Content -->
+            <Setter Property="ContentTemplate">
+                <Setter.Value>
+                    <DataTemplate>
+                        <TextBlock Text="{Binding}" TextWrapping="Wrap" TextAlignment="Center"/>
+                    </DataTemplate>
+                </Setter.Value>
+            </Setter>
+
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd"
+                            CornerRadius="12"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                          VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background"
+                                    Value="{StaticResource BtnBgHover}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Background"
+                                    Value="{StaticResource BtnBgPressed}"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Foreground" Value="#888"/>
+                                <Setter TargetName="Bd" Property="Background"
+                                    Value="{StaticResource BtnDisabled}"/>
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#DDD"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#7AA7FF"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="SectionHeader" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="24"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Margin" Value="6,0,6,6"/>
+            <Setter Property="TextAlignment" Value="Center"/>
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+        </Style>
+
+    </UserControl.Resources>
+
+
+
+    <Grid Margin="8">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Entrees -->
+        <StackPanel Grid.Column="0">
+            <TextBlock Text="Entrees" Style="{StaticResource SectionHeader}"/>
+            <Button Content="Custom Sandwich"       Style="{StaticResource MenuTileButton}" Click="AddCustomSandwich_Click"/>
+            <Button Content="California Club Wrap"  Style="{StaticResource MenuTileButton}" Click="AddCaliforniaClubWrap_Click"/>
+            <Button Content="Club Sub"              Style="{StaticResource MenuTileButton}" Click="AddClubSub_Click"/>
+            <Button Content="Italian Sub"           Style="{StaticResource MenuTileButton}" Click="AddItalianSub_Click"/>
+            <Button Content="Mediterranean Wrap"    Style="{StaticResource MenuTileButton}" Click="AddMediterraneanWrap_Click"/>
+            <Button Content="Turkey Cranberry Sandwich" Style="{StaticResource MenuTileButton}" Click="AddTurkeyCranberry_Click"/>
+            <Button Content="Veggie Sandwich"       Style="{StaticResource MenuTileButton}" Click="AddVeggieSandwich_Click"/>
+        </StackPanel>
+
+        <!-- Sides -->
+        <StackPanel Grid.Column="1">
+            <TextBlock Text="Sides" Style="{StaticResource SectionHeader}"/>
+            <Button Content="Apple"      Style="{StaticResource MenuTileButton}" Click="AddApple_Click"/>
+            <Button Content="Chips"      Style="{StaticResource MenuTileButton}" Click="AddChips_Click"/>
+            <Button Content="Side Salad" Style="{StaticResource MenuTileButton}" Click="AddSideSalad_Click"/>
+            <Button Content="Cookies"    Style="{StaticResource MenuTileButton}" Click="AddCookies_Click"/>
+        </StackPanel>
+
+        <!-- Drinks -->
+        <StackPanel Grid.Column="2">
+            <TextBlock Text="Drinks" Style="{StaticResource SectionHeader}"/>
+            <Button Content="Fountain Drink" Style="{StaticResource MenuTileButton}" Click="AddFountainDrink_Click"/>
+            <Button Content="Iced Tea"       Style="{StaticResource MenuTileButton}" Click="AddIcedTea_Click"/>
+            <Button Content="Lemonade"       Style="{StaticResource MenuTileButton}" Click="AddLemonade_Click"/>
+        </StackPanel>
+    </Grid>
+</UserControl>

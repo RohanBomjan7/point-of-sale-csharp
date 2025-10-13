@@ -41,5 +41,14 @@
             Assert.Equal(SizeType.Medium, c.Size);
             Assert.Equal(5.99m, c.Price);
         }
+        /// <summary>
+        /// tostring
+        /// </summary>
+        [Fact]
+        public void ToStringReturnsName()
+        {
+            var x = new CustomSandwich();
+            Assert.Equal(x.Name, x.ToString());
+        }
     }
 }

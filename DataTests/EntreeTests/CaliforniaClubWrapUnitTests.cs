@@ -53,5 +53,14 @@
             e.Size = SizeType.Large;     // invalid for wrap
             Assert.Equal(SizeType.Medium, e.Size);
         }
+        /// <summary>
+        /// tostring
+        /// </summary>
+        [Fact]
+        public void ToStringReturnsName()
+        {
+            var x = new CaliforniaClubWrap();
+            Assert.Equal(x.Name, x.ToString());
+        }
     }
 }
