@@ -1,26 +1,54 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Collections;
+using System.Collections.Generic;
+using System.Collections.Specialized;
+using System.ComponentModel;
+using System.Threading;
 
 namespace SubHero.Data
 {
     /// <summary>
-    /// Represents a customer order containing multiple menu items.
-    /// Implements <see cref="ICollection{IMenuItem}"/> so it can be treated like a collection.
+    /// Represents a customer order containing multiple menu items and
+    /// supports WPF data binding via property/collection change events.
     /// </summary>
-    public class Order : ICollection<IMenuItem>
+    public class Order : ICollection<IMenuItem>, INotifyPropertyChanged, INotifyCollectionChanged
     {
         /// <summary>
-        /// interference
+        /// starting point for unique order numbers
+        /// </summary>
+        private static int _lastNumber = 0; 
+        /// <summary>
+        /// Imenu
         /// </summary>
         private readonly List<IMenuItem> _items = new();
 
+        /// <summary>Unique order number (set once in constructor).</summary>
+        public int Number { get; }
+
+        /// <summary>When the order was started (set once in constructor).</summary>
+        public DateTime PlacedAt { get; }
         /// <summary>
-        /// Gets the subtotal, which is the sum of all item prices in the order.
+        /// manhattan tx rate
         /// </summary>
+
+        private decimal _taxRate = 0.0915m;
+
+        /// <summary>Sales tax rate (default 9.15%).</summary>
+        public decimal TaxRate
+        {
+            get => _taxRate;
+            set
+            {
+                if (_taxRate == value) return;
+                _taxRate = value;
+                OnPropertyChanged(nameof(TaxRate));
+                // Dependent values:
+                OnPropertyChanged(nameof(Tax));
+                OnPropertyChanged(nameof(Total));
+            }
+        }
+
+        /// <summary>Sum of item prices.</summary>
         public decimal Subtotal
         {
             get
@@ -31,83 +59,111 @@ namespace SubHero.Data
             }
         }
 
-        /// <summary>
-        /// Gets or sets the sales tax rate applied to the order.
-        /// Defaults to 9.15% (0.0915).
-        /// </summary>
-        public decimal TaxRate { get; set; } = 0.0915m;
-
-        /// <summary>
-        /// Gets the tax amount for the order (Subtotal * TaxRate).
-        /// Rounded to two decimals using <see cref="MidpointRounding.AwayFromZero"/>.
-        /// </summary>
+        /// <summary>Tax = Subtotal * TaxRate (rounded to cents).</summary>
         public decimal Tax => decimal.Round(Subtotal * TaxRate, 2, MidpointRounding.AwayFromZero);
 
-        /// <summary>
-        /// Gets the total cost of the order (Subtotal + Tax).
-        /// </summary>
+        /// <summary>Total = Subtotal + Tax.</summary>
         public decimal Total => Subtotal + Tax;
 
-        //---ICollection<IMenuItem> implementation ----------
-
-        /// <summary>
-        /// Gets the number of items in the order.
-        /// </summary>
+        /// <summary>How many items.</summary>
         public int Count => _items.Count;
 
-        /// <summary>
-        /// Gets a value indicating whether the collection is read-only.
-        /// Always returns false.
-        /// </summary>
+        /// <summary>Not read-only.</summary>
         public bool IsReadOnly => false;
 
+        public event PropertyChangedEventHandler? PropertyChanged;
+        public event NotifyCollectionChangedEventHandler? CollectionChanged;
+
+        public Order()
+        {
+            Number = Interlocked.Increment(ref _lastNumber);
+            PlacedAt = DateTime.Now;
+        }
         /// <summary>
-        /// Adds a menu item to the order.
+        /// wpf
         /// </summary>
-        /// <param name="item">The <see cref="IMenuItem"/> to add.</param>
-        /// <exception cref="ArgumentNullException">Thrown when <paramref name="item"/> is null.</exception>
+        /// <param name="item">i</param>
+        /// <exception cref="ArgumentNullException">s</exception>
         public void Add(IMenuItem item)
         {
             if (item is null) throw new ArgumentNullException(nameof(item));
+
             _items.Add(item);
+            int index = _items.Count - 1;
+
+            CollectionChanged?.Invoke(
+                this,
+                new NotifyCollectionChangedEventArgs(
+                    NotifyCollectionChangedAction.Add, item, index));
+
+            OnPropertyChanged(nameof(Subtotal));
+            OnPropertyChanged(nameof(Tax));
+            OnPropertyChanged(nameof(Total));
+            OnPropertyChanged(nameof(Count));
+        }
+        /// <summary>
+        /// Find the position *before* removing
+        /// </summary>
+        /// <param name="item">pa</param>
+        /// <returns>r</returns>
+        public bool Remove(IMenuItem item)
+        {
+            int index = _items.IndexOf(item);
+            if (index < 0) return false;
+
+            _items.RemoveAt(index);
+
+            CollectionChanged?.Invoke(
+                this,
+                new NotifyCollectionChangedEventArgs(
+                    NotifyCollectionChangedAction.Remove, item, index));
+
+            OnPropertyChanged(nameof(Subtotal));
+            OnPropertyChanged(nameof(Tax));
+            OnPropertyChanged(nameof(Total));
+            OnPropertyChanged(nameof(Count));
+            return true;
         }
 
         /// <summary>
-        /// Removes all items from the order.
+        /// clear
         /// </summary>
-        public void Clear() => _items.Clear();
-
+        public void Clear()
+        {
+            _items.Clear();
+            CollectionChanged?.Invoke(this,
+                new NotifyCollectionChangedEventArgs(NotifyCollectionChangedAction.Reset));
+            OnPropertyChanged(nameof(Subtotal));
+            OnPropertyChanged(nameof(Tax));
+            OnPropertyChanged(nameof(Total));
+            OnPropertyChanged(nameof(Count));
+        }
         /// <summary>
-        /// Determines whether the order contains a specific item.
+        /// contains
         /// </summary>
-        /// <param name="item">The <see cref="IMenuItem"/> to locate.</param>
-        /// <returns><c>true</c> if the item is found; otherwise, <c>false</c>.</returns>
+        /// <param name="item">i</param>
+        /// <returns>s</returns>
         public bool Contains(IMenuItem item) => _items.Contains(item);
-
         /// <summary>
-        /// Copies the elements of the order to an array, starting at the specified array index.
+        /// copyto
         /// </summary>
-        /// <param name="array">The destination array.</param>
-        /// <param name="arrayIndex">The zero-based index in <paramref name="array"/> at which copying begins.</param>
+        /// <param name="array">a</param>
+        /// <param name="arrayIndex">s</param>
         public void CopyTo(IMenuItem[] array, int arrayIndex) => _items.CopyTo(array, arrayIndex);
-
         /// <summary>
-        /// Removes the first occurrence of a specific item from the order.
+        /// getenu
         /// </summary>
-        /// <param name="item">The <see cref="IMenuItem"/> to remove.</param>
-        /// <returns><c>true</c> if the item was removed successfully; otherwise, <c>false</c>.</returns>
-        public bool Remove(IMenuItem item) => _items.Remove(item);
-
-        /// <summary>
-        /// Returns an enumerator that iterates through the order's items.
-        /// </summary>
-        /// <returns>An enumerator for the collection.</returns>
+        /// <returns>a</returns>
         public IEnumerator<IMenuItem> GetEnumerator() => _items.GetEnumerator();
-
         /// <summary>
-        /// Returns an enumerator that iterates through the order's items.
+        /// getenu
         /// </summary>
-        /// <returns>An enumerator for the collection.</returns>
+        /// <returns>e</returns>
         IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
+        /// <summary>
+        /// Helper to raise PropertyChanged.
+        /// </summary>
+        /// <param name="name">on</param>
+        protected void OnPropertyChanged(string name) => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
     }
 }

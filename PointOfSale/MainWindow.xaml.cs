@@ -13,78 +13,81 @@ using SubHero.Data;
 namespace SubHero.PointOfSale
 {
     /// <summary>
-    /// Represents the main application window for the SubHero Point of Sale system.
+    /// Represents the main window of the Sub Hero Point of Sale (POS) system.
     /// <para>
-    /// This window serves as the top-level container that holds and coordinates
-    /// the <see cref="MenuItemSelectionControl"/> and <see cref="OrderSummaryControl"/>.
-    /// It maintains the current <see cref="Order"/> instance and connects both controls
-    /// so that adding items from the menu updates the order summary.
+    /// This class coordinates the user interface by binding a shared
+    /// <see cref="Order"/> instance between the <see cref="MenuItemSelectionControl"/>
+    /// (for adding items) and the <see cref="OrderSummaryControl"/> (for displaying totals).
     /// </para>
     /// </summary>
     public partial class MainWindow : Window
     {
         /// <summary>
-        /// The current order being built by the cashier.
+        /// The current <see cref="Order"/> being edited or viewed in the POS.
+        /// Each new order is assigned a unique number and timestamp automatically.
         /// </summary>
-        private readonly Order _order = new();
-
-        /// <summary>
-        /// The sequential order number for display and tracking purposes.
-        /// </summary>
-        private int _orderNumber = 1;
+        private Order _order = new();
 
         /// <summary>
         /// Initializes a new instance of the <see cref="MainWindow"/> class.
-        /// Sets up event bindings between the menu and order summary controls.
+        /// Sets up event bindings so that both menu and summary controls share
+        /// the same <see cref="Order"/> object.
         /// </summary>
         public MainWindow()
         {
             InitializeComponent();
 
+            // Bind both controls to the same Order instance
             Menu.Bind(_order);
-            Menu.ItemAdded += _ => Summary.Refresh();
-
-            Summary.Bind(_order, _orderNumber);
+            Summary.Bind(_order);
         }
 
         /// <summary>
-        /// Handles the Cancel Order button click.
-        /// Clears the current order and refreshes the order summary display.
+        /// Handles the "Cancel Order" button click.
+        /// <para>
+        /// Clears the current order by creating a brand-new <see cref="Order"/>
+        /// (which automatically increments its order number and timestamp),
+        /// and re-binds both controls to the new order instance.
+        /// </para>
         /// </summary>
         /// <param name="sender">The control that triggered the event.</param>
-        /// <param name="e">The event data associated with the click event.</param>
+        /// <param name="e">Event data for the click action.</param>
         private void CancelOrder_Click(object sender, RoutedEventArgs e)
         {
-            _order.Clear();
-            Summary.Refresh();
+            // Start a new order → new Number + new PlacedAt
+            _order = new Order();
+
+            // Re-bind the menu and summary controls
+            Menu.Bind(_order);
+            Summary.Bind(_order);
         }
 
         /// <summary>
-        /// Handles the Back to Menu button click.
+        /// Handles the "Back to Menu" button click.
         /// <para>
-        /// Currently a placeholder for Milestone 5; real navigation
-        /// or screen management logic will be implemented in later milestones.
+        /// Currently a placeholder; future milestones may add
+        /// screen navigation or submenu logic here.
         /// </para>
         /// </summary>
         /// <param name="sender">The control that triggered the event.</param>
-        /// <param name="e">The event data associated with the click event.</param>
+        /// <param name="e">Event data for the click action.</param>
         private void BackToMenu_Click(object sender, RoutedEventArgs e)
         {
-            // No operation yet; to be implemented in a milestone 5.
+            // No-op (will be implemented in later milestone)
         }
 
         /// <summary>
-        /// Handles the Complete Order button click.
+        /// Handles the "Complete Order" button click.
         /// <para>
-        /// Currently a placeholder for Milestone 5. In future milestones,
-        /// this will finalize the order and proceed to payment or receipt generation.
+        /// Currently a placeholder; later milestones will implement
+        /// checkout, payment, and receipt-generation behavior.
         /// </para>
         /// </summary>
         /// <param name="sender">The control that triggered the event.</param>
-        /// <param name="e">The event data associated with the click event.</param>
+        /// <param name="e">Event data for the click action.</param>
         private void CompleteOrder_Click(object sender, RoutedEventArgs e)
         {
-            // No operation yet; to be implemented in a future milestone.
+            // No-op (will be implemented in later milestone)
         }
     }
 }

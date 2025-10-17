@@ -44,12 +44,13 @@
         </Style>
     </Window.Resources>
 
-    <Grid Margin="12">
-        <!-- two columns: menu (left), summary (right) -->
+    <Grid Grid.Row="1" Grid.ColumnSpan="2" Margin="0">
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="3*" />
-            <ColumnDefinition Width="2*" />
-        </Grid.ColumnDefinitions>
+            <ColumnDefinition Width="3*"/>
+            <!-- matches Menu column -->
+            <ColumnDefinition Width="2*"/>
+            <!-- matches Summary column -->
+        </Grid.ColumnDefinitions> 
 
         <!-- two rows: content + footer -->
         <Grid.RowDefinitions>

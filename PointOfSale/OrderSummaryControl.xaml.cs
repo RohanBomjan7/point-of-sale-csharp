@@ -17,56 +17,37 @@ using SubHero.Data;
 namespace SubHero.PointOfSale
 {
     /// <summary>
-    /// Displays the order number, date, items, and running totals.
+    /// Displays an order's header, items, and running totals via data binding.
     /// </summary>
     public partial class OrderSummaryControl : UserControl
     {
-        /// <summary>
-        /// The order currently bound to this summary control.
-        /// </summary>
-        private Order? _order;
-
-        /// <summary>
-        /// Creates a new <see cref="OrderSummaryControl"/>.
-        /// </summary>
         public OrderSummaryControl()
         {
             InitializeComponent();
         }
 
         /// <summary>
-        /// Binds the control to a specific order and sets the order header.
+        ///  Optional helper if you prefer to set DataContext in code.
         /// </summary>
-        /// <param name="order">The order whose items/totals should be displayed.</param>
-        /// <param name="orderNumber">The human-readable order number to show.</param>
-        public void Bind(Order order, int orderNumber)
+        /// <param name="order">p</param>
+        public void Bind(Order order)
         {
-            _order = order;
-
-            // (set just the values; the labels come from XAML)
-            OrderNumberText.Text = orderNumber.ToString();
-            DateText.Text = DateTime.Now.ToShortDateString();
-
-            Refresh();
+            DataContext = order;
         }
 
         /// <summary>
-        /// Refreshes the item list and money totals from the bound order.
-        /// Call this after items are added/removed or tax rate changes.
+        /// Removes the clicked item from the bound order.
+        /// Button.DataContext is the IMenuItem; control DataContext is the Order.
         /// </summary>
-        public void Refresh()
+        /// <param name="sender">p</param>
+        /// <param name="e">a</param>
+        private void RemoveItem_Click(object sender, RoutedEventArgs e)
         {
-            if (_order is null) return;
+            if (DataContext is not Order order) return;
+            if (sender is not Button btn) return;
+            if (btn.DataContext is not IMenuItem item) return;
 
-            // Because Order is an ICollection&lt;IMenuItem&gt; (not observable),
-            // reset the ItemsSource to force the ListView to redraw.
-            ItemsList.ItemsSource = null;
-            ItemsList.ItemsSource = _order.ToList();
-
-            SubtotalText.Text = $"Subtotal: {_order.Subtotal:C}";
-            TaxText.Text = $"Tax: {_order.Tax:C}";
-            TotalText.Text = $"Total: {_order.Total:C}";
+            order.Remove(item);
         }
     }
 }
-
