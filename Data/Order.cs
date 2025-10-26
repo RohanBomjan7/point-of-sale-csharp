@@ -74,11 +74,33 @@ namespace SubHero.Data
         public event PropertyChangedEventHandler? PropertyChanged;
         public event NotifyCollectionChangedEventHandler? CollectionChanged;
 
-        public Order()
+        public Order() : this(null) { }
+        public Order(int? number)
         {
-            Number = Interlocked.Increment(ref _lastNumber);
+            Number = number ?? Interlocked.Increment(ref _lastNumber);
             PlacedAt = DateTime.Now;
         }
+        /// <summary>
+        /// Item handler
+        /// </summary>
+        /// <param name="sender">a</param>
+        /// <param name="e">a</param>
+        private void Item_PropertyChanged(object? sender, PropertyChangedEventArgs e)
+        {
+            // If an item changes its price/etc, recompute
+            if (e.PropertyName is nameof(IMenuItem.Price) or nameof(IMenuItem.Calories) or nameof(IMenuItem.PreparationInformation)
+                || string.IsNullOrEmpty(e.PropertyName))
+            {
+                OnPropertyChanged(nameof(Subtotal));
+                OnPropertyChanged(nameof(Tax));
+                OnPropertyChanged(nameof(Total));
+                OnPropertyChanged(nameof(Count));
+                // Also nudge the ListView to redraw item text if needed
+                CollectionChanged?.Invoke(this,
+                    new NotifyCollectionChangedEventArgs(NotifyCollectionChangedAction.Reset));
+            }
+        }
+
         /// <summary>
         /// wpf
         /// </summary>
@@ -88,13 +110,12 @@ namespace SubHero.Data
         {
             if (item is null) throw new ArgumentNullException(nameof(item));
 
-            _items.Add(item);
-            int index = _items.Count - 1;
+            if (item is INotifyPropertyChanged npc)
+                npc.PropertyChanged += Item_PropertyChanged;
 
-            CollectionChanged?.Invoke(
-                this,
-                new NotifyCollectionChangedEventArgs(
-                    NotifyCollectionChangedAction.Add, item, index));
+            _items.Add(item);
+            CollectionChanged?.Invoke(this,
+                new NotifyCollectionChangedEventArgs(NotifyCollectionChangedAction.Add, item, _items.Count - 1));
 
             OnPropertyChanged(nameof(Subtotal));
             OnPropertyChanged(nameof(Tax));
@@ -110,6 +131,9 @@ namespace SubHero.Data
         {
             int index = _items.IndexOf(item);
             if (index < 0) return false;
+
+            if (item is INotifyPropertyChanged npc)
+                npc.PropertyChanged -= Item_PropertyChanged;
 
             _items.RemoveAt(index);
 
@@ -130,6 +154,9 @@ namespace SubHero.Data
         /// </summary>
         public void Clear()
         {
+            foreach (var it in _items.OfType<INotifyPropertyChanged>())
+                it.PropertyChanged -= Item_PropertyChanged;
+
             _items.Clear();
             CollectionChanged?.Invoke(this,
                 new NotifyCollectionChangedEventArgs(NotifyCollectionChangedAction.Reset));

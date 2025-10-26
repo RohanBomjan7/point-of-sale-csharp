@@ -1,56 +1,76 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using System.ComponentModel;
+using System.Runtime.CompilerServices;
 
 namespace SubHero.Data.Sides
 {
     /// <summary>
-    /// Represents a honeycrisp apple side item.
-    /// Can be served whole or sliced, with pricing adjusted accordingly.
+    /// Represents a fresh apple side. Can be served whole or sliced.
     /// </summary>
-    public sealed class Apple : Side
+    public sealed class Apple : Side, INotifyPropertyChanged
     {
         /// <summary>
-        /// Gets or sets a value indicating whether the apple is sliced.
-        /// Defaults to <c>false</c> (whole apple).
+        /// as
         /// </summary>
-        public bool Sliced { get; set; } = false;
+        public event PropertyChangedEventHandler? PropertyChanged;
+        /// <summary>
+        /// as
+        /// </summary>
+        /// <param name="name">ak</param>
+        private void OnPropertyChanged([CallerMemberName] string? name = null)
+            => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
 
         /// <summary>
-        /// The display name of this side item.
+        /// Gets the display name of this side item.
         /// </summary>
         public override string Name => "Apple";
 
         /// <summary>
         /// A short description of this side item.
         /// </summary>
-        public override string Description => "Honeycrisp apple";
-
+        public override string Description => "Fresh apple — whole or sliced";
         /// <summary>
-        /// The price of the apple.
-        /// Whole = $1.25; Sliced = $1.75.
+        /// sliced
         /// </summary>
-        public override decimal Price => Sliced ? 1.75m : 1.25m;
-
+        private bool _sliced;
         /// <summary>
-        /// The calorie count for this side item.
-        /// Always 100 calories regardless of preparation.
+        /// Gets or sets whether the apple is sliced.
         /// </summary>
-        public override uint Calories => 100u;
+        public bool Sliced
+        {
+            get => _sliced;
+            set
+            {
+                if (_sliced == value) return;
+                _sliced = value;
+                OnPropertyChanged();                    
+                OnPropertyChanged(nameof(Price));        
+                OnPropertyChanged(nameof(PreparationInformation)); 
+            }
+        }
 
         /// <summary>
-        /// Preparation instructions for this side.
-        /// Includes "Sliced" if the <see cref="Sliced"/> property is true.
+        /// Gets the base price of the apple.
+        /// Adds $0.25 when sliced.
+        /// </summary>
+        public override decimal Price => _sliced ? 1.75m : 1.25m;
+
+        /// <summary>
+        /// Gets the total calories for the apple.
+        /// </summary>
+        public override uint Calories => 95;
+
+        /// <summary>
+        /// Gets the preparation information for the apple.
         /// </summary>
         public override IEnumerable<string> PreparationInformation
         {
             get
             {
-                var info = new List<string>();
-                if (Sliced) info.Add("Sliced");
-                return info;
+                if (_sliced)
+                    return new[] { "Sliced" };
+                return Array.Empty<string>();
             }
         }
     }

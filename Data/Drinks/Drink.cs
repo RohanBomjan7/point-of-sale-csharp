@@ -1,6 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading.Tasks;
 using SubHero.Data;
@@ -14,13 +16,39 @@ namespace SubHero.Data.Drinks
     /// and enforces implementation of menu item properties
     /// defined by <see cref="IMenuItem"/>.
     /// </summary>
-    public abstract class Drink : IMenuItem
+    public abstract class Drink : IMenuItem, INotifyPropertyChanged
     {
+        public event PropertyChangedEventHandler? PropertyChanged;
+
+        /// <summary>
+        /// <summary>Raises PropertyChanged (call from derived classes too).</summary>
+        /// </summary>
+        /// <param name="name">n</param>
+        protected void OnPropertyChanged([CallerMemberName] string? name = null) =>
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
+
+        /// <summary>
+        /// private
+        /// </summary>
+        private SizeType _size = SizeType.Medium;
+
         /// <summary>
         /// Gets or sets the size of the drink.
         /// Defaults to <see cref="SizeType.Medium"/>.
         /// </summary>
-        public SizeType Size { get; set; } = SizeType.Medium;
+        public virtual SizeType Size
+        {
+            get => _size;
+            set
+            {
+                if (_size == value) return;
+                _size = value;
+                OnPropertyChanged(); // Size
+                OnPropertyChanged(nameof(Price));
+                OnPropertyChanged(nameof(Calories));
+                OnPropertyChanged(nameof(PreparationInformation));
+            }
+        }
 
         /// <summary>
         /// Gets the number of ounces corresponding to the current <see cref="Size"/>.
@@ -68,7 +96,7 @@ namespace SubHero.Data.Drinks
         /// Derived classes may override this property to add
         /// more details (e.g., ice, flavor, sweetness).
         /// </summary>
-        public virtual IEnumerable<string> PreparationInformation => new[] { Size.ToString() };
+        public abstract IEnumerable<string> PreparationInformation{ get;}
         /// <summary>
         /// Returns the display name of this menu item for the GUI lists
         /// </summary>

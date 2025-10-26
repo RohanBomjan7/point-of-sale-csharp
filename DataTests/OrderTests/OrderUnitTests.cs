@@ -1,50 +1,54 @@
-﻿namespace SubHero.DataTests
+﻿using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Collections.Specialized;
+using System.ComponentModel;
+using SubHero.Data;
+using Xunit;
+
+namespace SubHero.DataTests
 {
     /// <summary>
-    /// A mock implementation of <see cref="IMenuItem"/> 
-    /// used for testing the <see cref="Order"/> class without real menu items.
+    /// Simple fake of <see cref="IMenuItem"/> for exercising <see cref="Order"/>
+    /// logic without depending on real menu item classes.
     /// </summary>
     internal class MockMenuItem : IMenuItem
     {
         /// <summary>
-        /// Gets or sets the name of the mock item.
+        /// inheritdoc
         /// </summary>
         public string Name { get; set; } = "Mock";
 
         /// <summary>
-        /// Gets or sets the description of the mock item.
+        /// dea
         /// </summary>
         public string Description { get; set; } = "Mock Item";
 
         /// <summary>
-        /// Gets or sets the price of the mock item.
+        /// price
         /// </summary>
         public decimal Price { get; set; }
 
         /// <summary>
-        /// Gets or sets the calories of the mock item.
+        /// calories
         /// </summary>
         public uint Calories { get; set; }
 
         /// <summary>
-        /// Gets or sets the preparation information for the mock item.
+        /// prepare
         /// </summary>
         public IEnumerable<string> PreparationInformation { get; set; } = Array.Empty<string>();
     }
 
     /// <summary>
-    /// Unit tests for the <see cref="Order"/> class,
-    /// verifying collection behavior, subtotal, tax, and total calculations.
+    /// Unit tests for <see cref="Order"/> covering collection behavior,
+    /// totals math, change notifications, and identity properties.
     /// </summary>
     public class OrderUnitTests
     {
         /// <summary>
-        /// Ensures that a newly created <see cref="Order"/> 
-        /// starts empty with zero subtotal, tax, and total.
+        /// A new order contains no items and all money fields are zero.
         /// </summary>
-        /// <returns>
-        /// The test passes if the order has no items and all monetary values are 0.
-        /// </returns>
         [Fact]
         public void NewOrderShouldBeEmpty()
         {
@@ -56,12 +60,8 @@
         }
 
         /// <summary>
-        /// Verifies that <see cref="Order.Subtotal"/> correctly sums
-        /// the prices of all added items.
+        /// Subtotal equals the sum of all item prices.
         /// </summary>
-        /// <returns>
-        /// The test passes if the subtotal equals the sum of all item prices.
-        /// </returns>
         [Fact]
         public void SubtotalShouldReflectItemPrices()
         {
@@ -73,12 +73,8 @@
         }
 
         /// <summary>
-        /// Verifies that <see cref="Order.Tax"/> and <see cref="Order.Total"/>
-        /// are calculated correctly using the set tax rate.
+        /// Tax and Total use the configured TaxRate with currency rounding.
         /// </summary>
-        /// <returns>
-        /// The test passes if tax and total are computed based on the subtotal and tax rate.
-        /// </returns>
         [Fact]
         public void TaxAndTotalShouldUseTaxRate()
         {
@@ -90,19 +86,109 @@
         }
 
         /// <summary>
-        /// Ensures that <see cref="Order"/> implements <see cref="ICollection{IMenuItem}"/>
-        /// and behaves like a collection when adding items.
+        /// The order behaves as an <see cref="ICollection{T}"/>.
         /// </summary>
-        /// <returns>
-        /// The test passes if the order can be treated as an <see cref="ICollection{IMenuItem}"/>
-        /// and contains the expected number of items after addition.
-        /// </returns>
         [Fact]
         public void ImplementsICollection()
         {
             ICollection<IMenuItem> c = new Order();
             c.Add(new MockMenuItem { Price = 1m });
             Assert.Single(c);
+        }
+
+        /// <summary>
+        /// Order implements <see cref="INotifyPropertyChanged"/>.
+        /// </summary>
+        [Fact]
+        public void ShouldImplementINotifyPropertyChanged()
+        {
+            var order = new Order();
+            Assert.IsAssignableFrom<INotifyPropertyChanged>(order);
+        }
+
+        /// <summary>
+        /// Order implements <see cref="INotifyCollectionChanged"/>.
+        /// </summary>
+        [Fact]
+        public void ShouldImplementINotifyCollectionChanged()
+        {
+            var order = new Order();
+            Assert.IsAssignableFrom<INotifyCollectionChanged>(order);
+        }
+
+        /// <summary>
+        /// Changing TaxRate raises PropertyChanged for TaxRate, Tax, and Total.
+        /// </summary>
+        [Fact]
+        public void ChangingTaxRateShouldNotifyOfPropertyChange()
+        {
+            var order = new Order();
+
+            // Each assertion sets a different value so the setter actually changes.
+            Assert.PropertyChanged(order, nameof(Order.TaxRate), () => order.TaxRate = 0.12m);
+            Assert.PropertyChanged(order, nameof(Order.Tax), () => order.TaxRate = 0.13m);
+            Assert.PropertyChanged(order, nameof(Order.Total), () => order.TaxRate = 0.14m);
+        }
+
+        /// <summary>
+        /// Adding an item raises CollectionChanged with Action=Add.
+        /// </summary>
+        [Fact]
+        public void AddingItemShouldInvokeCollectionChanged()
+        {
+            var order = new Order();
+
+            bool invoked = false;
+            NotifyCollectionChangedAction? action = null;
+            order.CollectionChanged += (s, e) => { invoked = true; action = e.Action; };
+
+            order.Add(new MockMenuItem { Price = 1.23m });
+
+            Assert.True(invoked);
+            Assert.Equal(NotifyCollectionChangedAction.Add, action);
+        }
+
+        /// <summary>
+        /// Removing an item raises CollectionChanged with Action=Remove.
+        /// </summary>
+        [Fact]
+        public void RemovingItemShouldInvokeCollectionChanged()
+        {
+            var order = new Order();
+            var item = new MockMenuItem { Price = 2.00m };
+            order.Add(item);
+
+            bool invoked = false;
+            NotifyCollectionChangedAction? action = null;
+            order.CollectionChanged += (s, e) => { invoked = true; action = e.Action; };
+
+            order.Remove(item);
+
+            Assert.True(invoked);
+            Assert.Equal(NotifyCollectionChangedAction.Remove, action);
+        }
+
+        /// <summary>
+        /// Each Order instance receives a unique Number.
+        /// </summary>
+        [Fact]
+        public void EachOrderShouldHaveUniqueNumber()
+        {
+            var o1 = new Order();
+            var o2 = new Order();
+            Assert.NotEqual(o1.Number, o2.Number);
+        }
+
+        /// <summary>
+        /// PlacedAt is set once at construction and never changes.
+        /// </summary>
+        [Fact]
+        public void PlacedAtShouldNotChange()
+        {
+            var order = new Order();
+            var first = order.PlacedAt;
+            var second = order.PlacedAt;
+            Assert.Equal(first, second);
         }
     }
 }

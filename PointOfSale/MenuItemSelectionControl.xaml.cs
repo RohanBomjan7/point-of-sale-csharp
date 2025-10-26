@@ -29,6 +29,7 @@ namespace SubHero.PointOfSale
     /// </summary>
     public partial class MenuItemSelectionControl : UserControl
     {
+
         /// <summary>
         /// The order that items will be added to.
         /// </summary>

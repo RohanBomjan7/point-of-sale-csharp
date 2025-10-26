@@ -1,9 +1,39 @@
 ﻿<Application x:Class="SubHero.PointOfSale.App"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:local="clr-namespace:SubHero.PointOfSale"
-             StartupUri="MainWindow.xaml">
+             xmlns:sys="clr-namespace:System;assembly=mscorlib"
+             xmlns:enums="clr-namespace:SubHero.Data.Enums;assembly=SubHero.Data"
+             xmlns:drinks="clr-namespace:SubHero.Data.Drinks;assembly=SubHero.Data"
+             xmlns:sides="clr-namespace:SubHero.Data.Sides;assembly=SubHero.Data">
     <Application.Resources>
-         
+
+        <!-- SizeType -->
+        <ObjectDataProvider x:Key="sizes" MethodName="GetValues" ObjectType="{x:Type sys:Enum}">
+            <ObjectDataProvider.MethodParameters>
+                <x:Type TypeName="enums:SizeType"/>
+            </ObjectDataProvider.MethodParameters>
+        </ObjectDataProvider>
+
+        <!-- BreadType -->
+        <ObjectDataProvider x:Key="breads" MethodName="GetValues" ObjectType="{x:Type sys:Enum}">
+            <ObjectDataProvider.MethodParameters>
+                <x:Type TypeName="enums:BreadType"/>
+            </ObjectDataProvider.MethodParameters>
+        </ObjectDataProvider>
+
+        <!-- FountainDrink.SodaType (nested enum) -->
+        <ObjectDataProvider x:Key="sodaTypes" MethodName="GetValues" ObjectType="{x:Type sys:Enum}">
+            <ObjectDataProvider.MethodParameters>
+                <x:Type TypeName="drinks:FountainDrink+SodaType"/>
+            </ObjectDataProvider.MethodParameters>
+        </ObjectDataProvider>
+
+        <!-- Cookies.CookieType (nested enum) -->
+        <ObjectDataProvider x:Key="cookieTypes" MethodName="GetValues" ObjectType="{x:Type sys:Enum}">
+            <ObjectDataProvider.MethodParameters>
+                <x:Type TypeName="sides:Cookies+CookieType"/>
+            </ObjectDataProvider.MethodParameters>
+        </ObjectDataProvider>
+
     </Application.Resources>
 </Application>

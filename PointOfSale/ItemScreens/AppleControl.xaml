@@ -1,0 +1,31 @@
+﻿<UserControl x:Class="SubHero.PointOfSale.ItemScreens.AppleControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:controls="clr-namespace:SubHero.PointOfSale.Controls"
+             mc:Ignorable="d"
+             d:DesignWidth="380" d:DesignHeight="260">
+
+    <Grid Margin="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header: Name / Description / Calories -->
+        <controls:ItemHeaderControl Grid.Row="0"/>
+
+        <!-- Editor -->
+        <StackPanel Grid.Row="1" Margin="0,12,0,0">
+            <CheckBox Content="Sliced"
+                      IsChecked="{Binding IsSliced, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+
+            <TextBlock Margin="0,12,0,0"
+                       Text="{Binding Price, StringFormat=Price: {0:C}}"/>
+            <TextBlock Text="{Binding Calories, StringFormat=Calories: {0}}"/>
+           
+            <TextBlock Text="{Binding PreparationInformation[0]}" />
+        </StackPanel>
+    </Grid>
+</UserControl>

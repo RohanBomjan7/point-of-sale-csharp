@@ -15,9 +15,8 @@
         <SolidColorBrush x:Key="BtnDisabled"  Color="#F1F1F1"/>
         <SolidColorBrush x:Key="BtnText"      Color="#333333"/>
 
-        <!-- Rounded, stretch-to-column, wrapping label -->
         <Style x:Key="MenuTileButton" TargetType="Button">
-            <!-- let the grid column decide the width -->
+            
             <Setter Property="HorizontalAlignment" Value="Stretch"/>
             <Setter Property="Height" Value="46"/>
             <Setter Property="Margin" Value="12,10"/>
@@ -29,7 +28,6 @@
             <Setter Property="BorderBrush" Value="{StaticResource BtnBorder}"/>
             <Setter Property="BorderThickness" Value="1"/>
 
-            <!-- make the button show a wrapping, centered TextBlock for its Content -->
             <Setter Property="ContentTemplate">
                 <Setter.Value>
                     <DataTemplate>

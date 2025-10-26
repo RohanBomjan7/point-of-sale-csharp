@@ -1,6 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading.Tasks;
 using SubHero.Data.Enums;
@@ -8,70 +10,147 @@ using SubHero.Data.Enums;
 namespace SubHero.Data.Drinks
 {
     /// <summary>
-    /// Represents a standard soda from the fountain.
-    /// Includes customizable options for <see cref="Size"/>, <see cref="Flavor"/>, and <see cref="Ice"/>.
-    /// Inherits common functionality from <see cref="Drink"/>.
+    /// Represents a customizable soda dispensed from a fountain.
     /// </summary>
-    public sealed class FountainDrink : Drink
+    /// <remarks>
+    /// Bindable properties (<see cref="Size"/>, <see cref="Flavor"/>, <see cref="Ice"/>) raise
+    /// <see cref="PropertyChanged"/> notifications and also notify dependent computed
+    /// members such as <see cref="Price"/>, <see cref="Calories"/>, and
+    /// <see cref="PreparationInformation"/> when appropriate.
+    /// </remarks>
+    public sealed class FountainDrink : Drink, INotifyPropertyChanged
     {
         /// <summary>
-        /// Enumerates the available soda flavor options for a fountain drink.
+        /// Occurs when a bindable property value changes.
+        /// </summary>
+        public event PropertyChangedEventHandler? PropertyChanged;
+
+        /// <summary>
+        /// Raises <see cref="PropertyChanged"/> for the given property.
+        /// </summary>
+        /// <param name="name">b</param>
+        private void OnPropertyChanged([CallerMemberName] string? name = null)
+            => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
+
+        /// <summary>
+        /// defaulr
+        /// </summary>
+        private SizeType _size = SizeType.Medium;
+
+        /// <summary>
+        /// Gets or sets the cup size of the drink.
+        /// </summary>
+        /// <remarks>
+        /// Changing <see cref="Size"/> also raises notifications for
+        /// <see cref="Price"/>, <see cref="Calories"/>, and <see cref="PreparationInformation"/>.
+        /// </remarks>
+        public SizeType Size
+        {
+            get => _size;
+            set
+            {
+                if (_size == value) return;
+                _size = value;
+                OnPropertyChanged(); // Size
+                OnPropertyChanged(nameof(Price));
+                OnPropertyChanged(nameof(Calories));
+                OnPropertyChanged(nameof(PreparationInformation));
+            }
+        }
+
+        /// <summary>
+        /// Available soda flavors for a <see cref="FountainDrink"/>.
         /// </summary>
         public enum SodaType
         {
-            /// <summary>Coca-Cola flavor.</summary>
+            /// <summary>Coca-Cola.</summary>
             Coke,
-            /// <summary>Coca-Cola Zero flavor (0 calories).</summary>
+            /// <summary>Coca-Cola Zero Sugar (0 calories).</summary>
             CokeZero,
-            /// <summary>Orange Fanta flavor.</summary>
+            /// <summary>Orange Fanta.</summary>
             OrangeFanta,
-            /// <summary>Mountain Dew flavor.</summary>
+            /// <summary>Mountain Dew.</summary>
             MountainDew,
-            /// <summary>Dr. Pepper flavor.</summary>
+            /// <summary>Dr Pepper.</summary>
             DrPepper
         }
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="FountainDrink"/> class.
-        /// Default values: <see cref="SizeType.Medium"/> size, <see cref="SodaType.Coke"/> flavor, and <see cref="Ice"/> = <c>true</c>.
+        /// Initializes a new instance of the <see cref="FountainDrink"/> class
+        /// with defaults of <see cref="SizeType.Medium"/>, <see cref="SodaType.Coke"/>,
+        /// and <see cref="Ice"/> = <see langword="true"/>.
         /// </summary>
         public FountainDrink()
         {
             Size = SizeType.Medium;
-            Flavor = SodaType.Coke;
-            Ice = true;
+            _flavor = SodaType.Coke;
+            _ice = true;
         }
 
         /// <summary>
-        /// Gets the display name of this menu item.
+        /// inheritdoc
         /// </summary>
         public override string Name => "Fountain Drink";
 
         /// <summary>
-        /// Gets a short description of this menu item.
+        /// inheritdoc
         /// </summary>
         public override string Description => "Standard soda from the fountain";
+        /// <summary>
+        /// Backing field for Flavor
+        /// </summary>
+        private SodaType _flavor = SodaType.Coke;
 
         /// <summary>
-        /// Gets or sets the soda flavor.
-        /// Defaults to <see cref="SodaType.Coke"/>.
+        /// Gets or sets the selected soda flavor.
         /// </summary>
-        public SodaType Flavor { get; set; }
+        /// <remarks>
+        /// Changing <see cref="Flavor"/> raises notifications for
+        /// <see cref="Calories"/> and <see cref="PreparationInformation"/>.
+        /// </remarks>
+        public SodaType Flavor
+        {
+            get => _flavor;
+            set
+            {
+                if (_flavor == value) return;
+                _flavor = value;
+                OnPropertyChanged(); // Flavor
+                OnPropertyChanged(nameof(Calories));
+                OnPropertyChanged(nameof(PreparationInformation));
+            }
+        }
+
+        /// <summary>
+        ///Backing field for Ice
+        /// </summary>
+        private bool _ice = true;
 
         /// <summary>
         /// Gets or sets whether the drink includes ice.
-        /// Defaults to <c>true</c>.
         /// </summary>
-        public bool Ice { get; set; }
+        /// <remarks>
+        /// Changing <see cref="Ice"/> raises a notification for
+        /// <see cref="PreparationInformation"/>.
+        /// </remarks>
+        public bool Ice
+        {
+            get => _ice;
+            set
+            {
+                if (_ice == value) return;
+                _ice = value;
+                OnPropertyChanged(); // Ice
+                OnPropertyChanged(nameof(PreparationInformation));
+            }
+        }
 
         /// <summary>
-        /// Gets the price of the fountain drink.
-        /// <list type="bullet">
-        ///   <item><description>Small = $1.75</description></item>
-        ///   <item><description>Medium = $2.00</description></item>
-        ///   <item><description>Large = $2.50</description></item>
-        /// </list>
+        /// Gets the price based on <see cref="Size"/>.
         /// </summary>
+        /// <value>
+        /// Small = $1.75; Medium = $2.00; Large = $2.50.
+        /// </value>
         public override decimal Price => Size switch
         {
             SizeType.Small => 1.75m,
@@ -79,18 +158,24 @@ namespace SubHero.Data.Drinks
             SizeType.Large => 2.50m,
             _ => 2.00m
         };
+        /// <summary>
+        /// Gets the fluid ounces corresponding to the current <see cref="Size"
+        /// </summary>
+        public uint Ounces => Size switch
+        {
+            SizeType.Small => 12u,
+            SizeType.Medium => 16u,
+            SizeType.Large => 20u,
+            _ => 16u
+        };
 
         /// <summary>
-        /// Gets the calorie count of the fountain drink.
-        /// <para>Calories are calculated as: <c>Ounces × CaloriesPerOunce</c>.</para>
-        /// <list type="bullet">
-        ///   <item><description>Coke = 12 per oz</description></item>
-        ///   <item><description>Coke Zero = 0 per oz</description></item>
-        ///   <item><description>Dr. Pepper = 13 per oz</description></item>
-        ///   <item><description>Orange Fanta = 13 per oz</description></item>
-        ///   <item><description>Mountain Dew = 14 per oz</description></item>
-        /// </list>
+        /// Gets the total calories for the drink.
         /// </summary>
+        /// <remarks>
+        /// Computed as <c>Ounces × calories-per-ounce</c>, where the per-ounce values are:
+        /// Coke = 12, Coke Zero = 0, Dr Pepper = 13, Orange Fanta = 13, Mountain Dew = 14.
+        /// </remarks>
         public override uint Calories
         {
             get
@@ -109,29 +194,40 @@ namespace SubHero.Data.Drinks
         }
 
         /// <summary>
-        /// Gets preparation information for the fountain drink.
-        /// Always includes the <see cref="Size"/> and <see cref="Flavor"/>.
-        /// Adds "Hold Ice" if <see cref="Ice"/> is <c>false</c>.
+        /// Gets a sequence of human-readable preparation steps for the order ticket.
         /// </summary>
+        /// <remarks>
+        /// Includes the <see cref="Size"/> and the friendly flavor name. Adds
+        /// <c>"Hold Ice"</c> when <see cref="Ice"/> is <see langword="false"/>.
+        /// </remarks>
         public override IEnumerable<string> PreparationInformation
         {
             get
             {
-                var info = new List<string>
+                var list = new List<string>
                 {
                     Size.ToString(),
-                    FlavorDisplay(Flavor)
+                    Flavor switch
+                    {
+                        SodaType.Coke => "Coke",
+                        SodaType.CokeZero => "Coke Zero",
+                        SodaType.OrangeFanta => "Orange Fanta",
+                        SodaType.MountainDew => "Mountain Dew",
+                        SodaType.DrPepper => "Dr. Pepper",
+                        _ => Flavor.ToString()
+                    }
                 };
-                if (!Ice) info.Add("Hold Ice");
-                return info;
+
+                if (!Ice) list.Add("Hold Ice");
+                return list;
             }
         }
 
         /// <summary>
-        /// Converts a <see cref="SodaType"/> value into its display string.
+        /// Converts a <see cref="SodaType"/> value to a user-facing display string.
         /// </summary>
-        /// <param name="t">The soda flavor value.</param>
-        /// <returns>A human-readable display string for the given flavor.</returns>
+        /// <param name="t">The soda flavor.</param>
+        /// <returns>The friendly display text for the given flavor.</returns>
         private static string FlavorDisplay(SodaType t) => t switch
         {
             SodaType.Coke => "Coke",

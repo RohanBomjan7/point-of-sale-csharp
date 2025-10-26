@@ -4,12 +4,12 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:SubHero.PointOfSale"
+        xmlns:itemScreens="clr-namespace:SubHero.PointOfSale.ItemScreens"
         mc:Ignorable="d"
         Title="Sub Hero"
         Width="1080" Height="720">
 
     <Window.Resources>
-        <!-- same rounded look for bottom action buttons -->
         <Style x:Key="FooterButton" TargetType="Button" BasedOn="{x:Null}">
             <Setter Property="Height" Value="50"/>
             <Setter Property="Width"  Value="220"/>
@@ -44,31 +44,49 @@
         </Style>
     </Window.Resources>
 
-    <Grid Grid.Row="1" Grid.ColumnSpan="2" Margin="0">
+    <Grid Margin="0">
+        <!-- two columns: menu (left), summary (right) -->
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="3*"/>
-            <!-- matches Menu column -->
+            <!-- Menu -->
             <ColumnDefinition Width="2*"/>
-            <!-- matches Summary column -->
-        </Grid.ColumnDefinitions> 
+            <!-- Summary -->
+        </Grid.ColumnDefinitions>
 
         <!-- two rows: content + footer -->
         <Grid.RowDefinitions>
-            <RowDefinition Height="*" />
-            <RowDefinition Height="88" />
+            <RowDefinition Height="*"/>
+            <!-- content area -->
+            <RowDefinition Height="88"/>
+            <!-- footer buttons -->
         </Grid.RowDefinitions>
 
-        <!-- LEFT: menu tiles -->
         <local:MenuItemSelectionControl x:Name="Menu"
                                         Grid.Row="0" Grid.Column="0"
                                         Margin="8"/>
 
-        <!-- RIGHT: order summary -->
         <local:OrderSummaryControl x:Name="Summary"
                                    Grid.Row="0" Grid.Column="1"
                                    Margin="8"/>
 
-        <!-- BOTTOM: three large rounded buttons -->
+        <itemScreens:FountainDrinkControl x:Name="FountainDrinkScreen"
+                                          Grid.Row="0" Grid.Column="0"
+                                          Grid.ColumnSpan="2"
+                                          Visibility="Collapsed"
+                                          Margin="8"/>
+
+        <itemScreens:EntreeControl x:Name="EntreeScreen"
+                                   Grid.Row="0" Grid.Column="0"
+                                   Grid.ColumnSpan="2"
+                                   Visibility="Collapsed"
+                                   Margin="8"/>
+
+        <itemScreens:CookiesControl x:Name="CookiesScreen"
+                                    Grid.Row="0" Grid.Column="0"
+                                    Grid.ColumnSpan="2"
+                                    Visibility="Collapsed"
+                                    Margin="8"/>
+
         <StackPanel Grid.Row="1" Grid.ColumnSpan="2"
                     Orientation="Horizontal"
                     HorizontalAlignment="Left">

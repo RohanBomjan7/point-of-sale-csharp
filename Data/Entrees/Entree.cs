@@ -1,35 +1,59 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using SubHero.Data;
+using System.Runtime.CompilerServices;
 using SubHero.Data.Enums;
 using SubHero.Data.Ingredients;
 
 namespace SubHero.Data.Entrees
 {
     /// <summary>
-    /// Abstract base class for all sandwich, wrap, and sub entree items.
-    /// Provides common functionality for bread choice, size, ingredient tracking,
-    /// price calculation, calorie calculation, and preparation information.
+    /// Abstract base class for all sandwich/wrap/sub entrée items.
+    /// Provides common behavior for bread choice, size, ingredients, price,
+    /// calories, and preparation information, and supports data binding
+    /// via <see cref="INotifyPropertyChanged"/>.
     /// </summary>
-    public abstract class Entree : IMenuItem
+    public abstract class Entree : IMenuItem, INotifyPropertyChanged
     {
+        /// <inheritdoc/>
+        public event PropertyChangedEventHandler? PropertyChanged;
+
         /// <summary>
-        /// default type bread
+        /// Raises <see cref="PropertyChanged"/> for the specified property.
+        /// Call from derived classes when a property value changes.
+        /// </summary>
+        /// <param name="name">The name of the property that changed.
+        /// Filled automatically when omitted.</param>
+        protected void OnPropertyChanged([CallerMemberName] string? name = null) =>
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
+
+        /// <summary>
+        /// Available size options based on the current <see cref="Bread"/> selection.
+        /// </summary>
+        public IEnumerable<SizeType> SizeOptions =>
+           Enum.GetValues(typeof(SizeType)).Cast<SizeType>().Where(sz => IsSizeChangeAllowed(Bread, sz));
+
+        /// <summary>
+        /// Available bread options based on the current <see cref="Size"/> selection.
+        /// </summary>
+        public IEnumerable<BreadType> BreadOptions =>
+             Enum.GetValues(typeof(BreadType)).Cast<BreadType>().Where(br => IsBreadChangeAllowed(br, Size));
+
+        /// <summary>
+        /// bread type
         /// </summary>
         private BreadType _bread;
+
         /// <summary>
-        /// default size
+        /// size
         /// </summary>
         private SizeType _size = SizeType.Medium;
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="Entree"/> class
-        /// with the specified default bread type.
+        /// Initializes a new <see cref="Entree"/> with the given default bread.
         /// </summary>
-        /// <param name="defaultBread">The default bread type for the entree.</param>
+        /// <param name="defaultBread">The entree’s default bread.</param>
         protected Entree(BreadType defaultBread)
         {
             DefaultBread = defaultBread;
@@ -37,68 +61,87 @@ namespace SubHero.Data.Entrees
         }
 
         /// <summary>
-        /// Gets the default bread choice for this entree.
+        /// The default bread for this entrée (used for preparation text).
         /// </summary>
         public BreadType DefaultBread { get; }
 
         /// <summary>
-        /// Gets or sets the current bread choice for this entree.
-        /// Bread/size constraints are enforced; invalid changes are ignored.
-        /// If set to <see cref="BreadType.Wrap"/>, size is forced to <see cref="SizeType.Medium"/>.
+        /// The current bread choice. Invalid changes are ignored.
+        /// If set to <see cref="BreadType.Wrap"/>, <see cref="Size"/> is forced to
+        /// <see cref="SizeType.Medium"/>.
         /// </summary>
         public BreadType Bread
         {
             get => _bread;
             set
             {
-                if (IsBreadChangeAllowed(value, _size))
+                if (_bread == value) return;
+
+                // reject illegal bread/size combinations
+                if (!IsBreadChangeAllowed(value, _size)) return;
+
+                _bread = value;
+
+                // If Wrap, force Medium size (only legal size for Wrap)
+                if (_bread == BreadType.Wrap && _size != SizeType.Medium)
                 {
-                    _bread = value;
-                    if (_bread == BreadType.Wrap && _size != SizeType.Medium)
-                        _size = SizeType.Medium;
+                    _size = SizeType.Medium;
+                    OnPropertyChanged(nameof(Size));
+                    OnPropertyChanged(nameof(BreadOptions));
                 }
+
+                OnPropertyChanged();                        // Bread
+                OnPropertyChanged(nameof(SizeOptions));     // options changed
+                OnPropertyChanged(nameof(Price));
+                OnPropertyChanged(nameof(Calories));
+                OnPropertyChanged(nameof(PreparationInformation));
             }
         }
 
         /// <summary>
-        /// Gets or sets the current size of this entree.
-        /// Bread/size constraints are enforced; invalid changes are ignored.
+        /// The current size. Invalid changes are ignored.
         /// </summary>
         public SizeType Size
         {
             get => _size;
             set
             {
-                if (IsSizeChangeAllowed(_bread, value))
-                    _size = value;
+                if (_size == value) return;
+
+                // reject illegal size/bread combinations
+                if (!IsSizeChangeAllowed(_bread, value)) return;
+
+                _size = value;
+
+                OnPropertyChanged();                        // Size
+                OnPropertyChanged(nameof(BreadOptions));    // options changed
+                OnPropertyChanged(nameof(Price));
+                OnPropertyChanged(nameof(Calories));
+                OnPropertyChanged(nameof(PreparationInformation));
             }
         }
 
-        /// <summary>
-        /// Gets the display name of this entree.
-        /// </summary>
+        /// <summary>Display name for the entrée.</summary>
         public abstract string Name { get; }
 
-        /// <summary>
-        /// Gets a short description of this entree.
-        /// </summary>
+        /// <summary>Human-readable description for the entrée.</summary>
         public abstract string Description { get; }
 
         /// <summary>
-        /// Gets the dictionary of ingredients for this entree.
-        /// Keys are <see cref="IngredientType"/> values; values are <see cref="IngredientItem"/> instances.
+        /// The ingredients in this entrée, keyed by <see cref="IngredientType"/>.
+        /// Each <see cref="IngredientItem"/> tracks whether it’s included by default
+        /// and whether it is currently included.
         /// </summary>
         public Dictionary<IngredientType, IngredientItem> Ingredients { get; } = new();
 
         /// <summary>
-        /// Gets the medium baseline price of the entree.
-        /// Derived classes override this property to provide their own base price.
-        /// Size scaling (−$3 for Small, +$2 for Large) is applied by <see cref="Price"/>.
+        /// Medium size baseline price; derived classes must provide this.
         /// </summary>
         protected abstract decimal MediumBasePrice { get; }
 
         /// <summary>
-        /// Gets the total price of the entree based on its size.
+        /// Price adjusted by <see cref="Size"/>:
+        /// Small = Medium − 3.00; Medium = base; Large = Medium + 2.00.
         /// </summary>
         public virtual decimal Price => Size switch
         {
@@ -109,7 +152,7 @@ namespace SubHero.Data.Entrees
         };
 
         /// <summary>
-        /// Gets the base calories contributed by the bread choice before adding ingredients.
+        /// Calories contributed by the selected <see cref="Bread"/> before ingredients.
         /// </summary>
         protected virtual int BreadBaseCalories => Bread switch
         {
@@ -120,8 +163,8 @@ namespace SubHero.Data.Entrees
         };
 
         /// <summary>
-        /// Gets the total calories of the entree, including bread and included ingredients,
-        /// scaled by size (Small ×0.5, Medium ×1.0, Large ×1.5).
+        /// Total calories (bread + included ingredients) scaled by size:
+        /// Small ×0.5, Medium ×1.0, Large ×1.5.
         /// </summary>
         public virtual uint Calories
         {
@@ -142,9 +185,11 @@ namespace SubHero.Data.Entrees
         }
 
         /// <summary>
-        /// Gets preparation instructions for this entree.
-        /// Includes size (if bread is not Wrap), bread override (if not the default),
-        /// and "Add ..." or "Hold ..." instructions for ingredients.
+        /// Preparation instructions (used by the order summary):
+        /// • If bread is not the default, “Use &lt;Bread&gt;”  
+        /// • If bread is not Wrap, include the size (Small/Medium/Large)  
+        /// • “Hold …” for default ingredients that were removed  
+        /// • “Add …” for non-default ingredients that were added
         /// </summary>
         public virtual IEnumerable<string> PreparationInformation
         {
@@ -152,15 +197,12 @@ namespace SubHero.Data.Entrees
             {
                 var info = new List<string>();
 
-                // 1) Bread override FIRST (if not the default for this entree)
                 if (Bread != DefaultBread)
                     info.Add("Use " + BreadDisplay(Bread));
 
-                // 2) Size SECOND (only when bread != Wrap)
                 if (Bread != BreadType.Wrap)
                     info.Add(Size.ToString());
 
-                // 3) Then add hold/add instructions for ingredients
                 foreach (var ing in Ingredients.Values)
                 {
                     if (!ing.Included && ing.Default)
@@ -173,14 +215,12 @@ namespace SubHero.Data.Entrees
             }
         }
 
-
         /// <summary>
-        /// Determines whether changing to the specified bread is allowed
-        /// given the current size rules.
+        /// eturns whether a bread choice is valid for a given size.
         /// </summary>
-        /// <param name="newBread">The proposed bread type.</param>
-        /// <param name="size">The current size.</param>
-        /// <returns><c>true</c> if the change is allowed; otherwise <c>false</c>.</returns>
+        /// <param name="newBread">bread</param>
+        /// <param name="size">new size</param>
+        /// <returns>b</returns>
         protected static bool IsBreadChangeAllowed(BreadType newBread, SizeType size) => newBread switch
         {
             BreadType.Wrap => size == SizeType.Medium,
@@ -190,26 +230,24 @@ namespace SubHero.Data.Entrees
         };
 
         /// <summary>
-        /// Determines whether changing to the specified size is allowed
-        /// given the current bread rules.
+        /// Returns whether a size choice is valid for a given bread.
         /// </summary>
-        /// <param name="bread">The current bread type.</param>
-        /// <param name="newSize">The proposed size.</param>
-        /// <returns><c>true</c> if the change is allowed; otherwise <c>false</c>.</returns>
+        /// <param name="bread">current bread</param>
+        /// <param name="newSize">proposed size</param>
+        /// <returns>s</returns>
         protected static bool IsSizeChangeAllowed(BreadType bread, SizeType newSize) => bread switch
         {
             BreadType.Wrap => newSize == SizeType.Medium,
-            BreadType.Wheat or BreadType.Sourdough => newSize == SizeType.Small || newSize == SizeType.Medium,
+            BreadType.Wheat or BreadType.Sourdough => newSize is SizeType.Small or SizeType.Medium,
             BreadType.Hoagie => true,
             _ => true
         };
 
         /// <summary>
-        /// Converts a <see cref="BreadType"/> into a user-friendly display string
-        /// (e.g., "Wheat Bread", "Sourdough Bread", "Hoagie", "Wrap").
+        /// Converts a <see cref="BreadType"/> to a friendly display string.
         /// </summary>
-        /// <param name="b">The bread type to display.</param>
-        /// <returns>A formatted string representing the bread type.</returns>
+        /// <param name="b">bread type</param>
+        /// <returns>s</returns>
         protected static string BreadDisplay(BreadType b) => b switch
         {
             BreadType.Wheat => "Wheat Bread",
@@ -220,10 +258,9 @@ namespace SubHero.Data.Entrees
         };
 
         /// <summary>
-        /// Returns the display name of this menu item for the GUI lists
+        /// Returns the display name for list controls.
         /// </summary>
         /// <returns>s</returns>
         public override string ToString() => Name;
     }
 }
-

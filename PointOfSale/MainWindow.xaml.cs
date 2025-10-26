@@ -9,85 +9,131 @@ using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
 using SubHero.Data;
+using SubHero.Data.Drinks;
+using SubHero.Data.Entrees;
+using SubHero.Data.Sides;
 
 namespace SubHero.PointOfSale
 {
     /// <summary>
-    /// Represents the main window of the Sub Hero Point of Sale (POS) system.
-    /// <para>
-    /// This class coordinates the user interface by binding a shared
-    /// <see cref="Order"/> instance between the <see cref="MenuItemSelectionControl"/>
-    /// (for adding items) and the <see cref="OrderSummaryControl"/> (for displaying totals).
-    /// </para>
+    /// Interaction logic for the main point-of-sale window.
+    /// Handles menu navigation, order management, and item customization screens.
     /// </summary>
     public partial class MainWindow : Window
     {
         /// <summary>
-        /// The current <see cref="Order"/> being edited or viewed in the POS.
-        /// Each new order is assigned a unique number and timestamp automatically.
+        /// The current order being edited or displayed.
         /// </summary>
         private Order _order = new();
 
         /// <summary>
         /// Initializes a new instance of the <see cref="MainWindow"/> class.
-        /// Sets up event bindings so that both menu and summary controls share
-        /// the same <see cref="Order"/> object.
+        /// Sets up menu and summary bindings and event handlers for adding or editing items.
         /// </summary>
         public MainWindow()
         {
             InitializeComponent();
 
-            // Bind both controls to the same Order instance
+            // Wire menu → add & customize
             Menu.Bind(_order);
+            Menu.ItemAdded += item => ShowEditorFor(item);
+
+            // Wire summary → edit existing items
             Summary.Bind(_order);
+            Summary.EditRequested += item => ShowEditorFor(item);
         }
 
         /// <summary>
-        /// Handles the "Cancel Order" button click.
-        /// <para>
-        /// Clears the current order by creating a brand-new <see cref="Order"/>
-        /// (which automatically increments its order number and timestamp),
-        /// and re-binds both controls to the new order instance.
-        /// </para>
+        /// Handles the event when a menu item is added.
+        /// Opens the appropriate customization editor for the selected item.
         /// </summary>
-        /// <param name="sender">The control that triggered the event.</param>
-        /// <param name="e">Event data for the click action.</param>
-        private void CancelOrder_Click(object sender, RoutedEventArgs e)
+        /// <param name="item">The menu item that was added.</param>
+        private void OnItemAdded(IMenuItem item) => ShowEditorFor(item);
+
+        /// <summary>
+        /// Handles the event when an existing item is requested for editing.
+        /// Opens the appropriate customization screen for the selected item.
+        /// </summary>
+        /// <param name="item">The menu item that is being edited.</param>
+        private void OnEditRequested(IMenuItem item) => ShowEditorFor(item);
+
+        /// <summary>
+        /// Displays the correct customization screen for the specified menu item.
+        /// Hides all other screens and sets the relevant <see cref="DataContext"/>.
+        /// </summary>
+        /// <param name="item">The menu item to be customized or edited.</param>
+        private void ShowEditorFor(IMenuItem item)
         {
-            // Start a new order → new Number + new PlacedAt
-            _order = new Order();
+            Menu.Visibility = Visibility.Collapsed;
+            FountainDrinkScreen.Visibility = Visibility.Collapsed;
+            EntreeScreen.Visibility = Visibility.Collapsed;
+            CookiesScreen.Visibility = Visibility.Collapsed;
 
-            // Re-bind the menu and summary controls
-            Menu.Bind(_order);
-            Summary.Bind(_order);
+            switch (item)
+            {
+                case FountainDrink fd:
+                    FountainDrinkScreen.DataContext = fd;
+                    FountainDrinkScreen.Visibility = Visibility.Visible;
+                    break;
+                case Entree e:
+                    EntreeScreen.DataContext = e;
+                    EntreeScreen.Visibility = Visibility.Visible;
+                    break;
+                case Cookies c:
+                    CookiesScreen.DataContext = c;
+                    CookiesScreen.Visibility = Visibility.Visible;
+                    break;
+                default:
+                    // No special editor — show the main menu instead
+                    Menu.Visibility = Visibility.Visible;
+                    break;
+            }
         }
 
         /// <summary>
-        /// Handles the "Back to Menu" button click.
-        /// <para>
-        /// Currently a placeholder; future milestones may add
-        /// screen navigation or submenu logic here.
-        /// </para>
+        /// Returns the user back to the main menu screen and hides all editor screens.
         /// </summary>
-        /// <param name="sender">The control that triggered the event.</param>
-        /// <param name="e">Event data for the click action.</param>
+        /// <param name="sender">The object that triggered this event.</param>
+        /// <param name="e">The event data.</param>
         private void BackToMenu_Click(object sender, RoutedEventArgs e)
         {
-            // No-op (will be implemented in later milestone)
+            Menu.Visibility = Visibility.Visible;
+            FountainDrinkScreen.Visibility = Visibility.Collapsed;
+            EntreeScreen.Visibility = Visibility.Collapsed;
+            CookiesScreen.Visibility = Visibility.Collapsed;
         }
 
         /// <summary>
-        /// Handles the "Complete Order" button click.
-        /// <para>
-        /// Currently a placeholder; later milestones will implement
-        /// checkout, payment, and receipt-generation behavior.
-        /// </para>
+        /// Cancels the current order while keeping the same order number.
+        /// Resets the order and rebinds UI components.
         /// </summary>
-        /// <param name="sender">The control that triggered the event.</param>
-        /// <param name="e">Event data for the click action.</param>
+        /// <param name="sender">The object that triggered this event.</param>
+        /// <param name="e">The event data.</param>
+        private void CancelOrder_Click(object sender, RoutedEventArgs e)
+        {
+            // Keep the SAME number; start a fresh cart
+            int currentNumber = _order.Number;
+            _order = new Order(currentNumber);
+
+            Menu.Bind(_order);
+            Summary.Bind(_order);
+
+            BackToMenu_Click(sender, e);
+        }
+
+        /// <summary>
+        /// Completes the current order and starts a new one with a new order number.
+        /// Resets the bindings and navigates back to the main menu.
+        /// </summary>
+        /// <param name="sender">The object that triggered this event.</param>
+        /// <param name="e">The event data.</param>
         private void CompleteOrder_Click(object sender, RoutedEventArgs e)
         {
-            // No-op (will be implemented in later milestone)
+            _order = new Order();
+
+            Menu.Bind(_order);
+            Summary.Bind(_order);
+            BackToMenu_Click(sender, e);
         }
     }
 }
