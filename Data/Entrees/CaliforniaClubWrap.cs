@@ -28,14 +28,16 @@ namespace SubHero.Data.Entrees
         /// </summary>
         public CaliforniaClubWrap() : base(BreadType.Wrap)
         {
-            // Default ingredients included for this wrap
-            Add(IngredientType.Turkey, def: true, on: true);
-            Add(IngredientType.Bacon, def: true, on: true);
-            Add(IngredientType.Avocado, def: true, on: true);
-            Add(IngredientType.SwissCheese, def: true, on: true);
-            Add(IngredientType.Tomato, def: true, on: true);
-            Add(IngredientType.Sprouts, def: true, on: true);
-            Add(IngredientType.Mayo, def: true, on: true);
+            SetIngredients(new[]
+            {
+            (IngredientType.Turkey,          true),
+            (IngredientType.Bacon,           true),
+            (IngredientType.Mayo,            true),
+            (IngredientType.Lettuce,         true),
+            (IngredientType.Tomato,          true),
+            (IngredientType.SwissCheese,     false), // optional
+            (IngredientType.Avocado,         false),
+        });
         }
 
         /// <summary>

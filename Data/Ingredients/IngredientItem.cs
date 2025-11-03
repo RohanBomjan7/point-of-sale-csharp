@@ -1,6 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading.Tasks;
 using SubHero.Data.Enums;
@@ -9,63 +11,50 @@ namespace SubHero.Data.Ingredients
 {
     /// <summary>
     /// Represents a single ingredient option for a menu item, including its
-    /// name, calorie value, unit cost, and default/included states.
+    /// name, calories, unit cost, and default/included states.
     /// </summary>
-    public class IngredientItem
+    public class IngredientItem : INotifyPropertyChanged
     {
+        public event PropertyChangedEventHandler? PropertyChanged;
+        private void OnPropertyChanged([CallerMemberName] string? p = null)
+            => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(p));
+
         /// <summary>
-        /// Initializes a new instance of the <see cref="IngredientItem"/> class
-        /// for the specified <paramref name="ingredient"/>. 
-        /// Automatically assigns display name, calorie value, and unit cost.
+        /// Create a new ingredient item for the given <paramref name="ingredient"/>.
+        /// Use <paramref name="isDefault"/> to mark it as part of the recipe by default.
         /// </summary>
-        /// <param name="ingredient">The type of ingredient.</param>
-        public IngredientItem(IngredientType ingredient)
+        public IngredientItem(IngredientType ingredient, bool isDefault = false)
         {
             Ingredient = ingredient;
             Name = DisplayName(ingredient);
             Calories = CaloriesFor(ingredient);
             UnitCost = UnitCostFor(ingredient);
+            Default = isDefault;
+            _included = isDefault;                   // <- matches the recipe by default
+        }
+
+        public IngredientType Ingredient { get; }
+        public string Name { get; }
+        public uint Calories { get; }
+        public decimal UnitCost { get; }
+
+        private bool _included;
+        /// <summary>
+        /// Whether this ingredient is currently included in the item.
+        /// Defaults to the recipe value (<see cref="Default"/>).
+        /// </summary>
+        public bool Included
+        {
+            get => _included;
+            set { if (_included != value) { _included = value; OnPropertyChanged(); } }
         }
 
         /// <summary>
-        /// Gets the <see cref="IngredientType"/> represented by this item.
+        /// True if this ingredient is part of the item's default recipe.
         /// </summary>
-        public IngredientType Ingredient { get; }
+        public bool Default { get; init; }
 
-        /// <summary>
-        /// Gets the user-friendly display name of the ingredient (e.g., "Red Onion").
-        /// </summary>
-        public string Name { get; }
-
-        /// <summary>
-        /// Gets the calorie value for this ingredient.
-        /// </summary>
-        public uint Calories { get; }
-
-        /// <summary>
-        /// Gets the unit cost for this ingredient when added to a custom sandwich.
-        /// </summary>
-        public decimal UnitCost { get; }
-
-        /// <summary>
-        /// Gets or sets a value indicating whether this ingredient
-        /// is currently included in its menu item.
-        /// Defaults to <c>false</c>.
-        /// </summary>
-        public bool Included { get; set; } = false;
-
-        /// <summary>
-        /// Gets a value indicating whether this ingredient is part of the
-        /// default recipe of its menu item.
-        /// Defaults to <c>false</c>.
-        /// </summary>
-        public bool Default { get; init; } = false;
-
-        /// <summary>
-        /// Returns a display string for the given ingredient type.
-        /// </summary>
-        /// <param name="t">The ingredient type.</param>
-        /// <returns>A user-friendly display name.</returns>
+        public override string ToString() => Name;
         private static string DisplayName(IngredientType t) => t switch
         {
             IngredientType.CheddarCheese => "Cheddar Cheese",
@@ -82,11 +71,6 @@ namespace SubHero.Data.Ingredients
             _ => SplitCamel(t.ToString())
         };
 
-        /// <summary>
-        /// Splits a camel-case enum name into a spaced string.
-        /// </summary>
-        /// <param name="s">The input string (camel-case).</param>
-        /// <returns>A string with spaces inserted before capital letters.</returns>
         private static string SplitCamel(string s)
         {
             var sb = new System.Text.StringBuilder();
@@ -98,11 +82,6 @@ namespace SubHero.Data.Ingredients
             return sb.ToString();
         }
 
-        /// <summary>
-        /// Returns the default calorie value for a given ingredient type.
-        /// </summary>
-        /// <param name="t">The ingredient type.</param>
-        /// <returns>The calories for that ingredient.</returns>
         private static uint CaloriesFor(IngredientType t) => t switch
         {
             // 80-calorie group
@@ -141,11 +120,6 @@ namespace SubHero.Data.Ingredients
             _ => 0u
         };
 
-        /// <summary>
-        /// Returns the default unit cost for a given ingredient type.
-        /// </summary>
-        /// <param name="t">The ingredient type.</param>
-        /// <returns>The cost of that ingredient when added.</returns>
         private static decimal UnitCostFor(IngredientType t) => t switch
         {
             // $1.00 group
@@ -163,5 +137,3 @@ namespace SubHero.Data.Ingredients
         };
     }
 }
-
-

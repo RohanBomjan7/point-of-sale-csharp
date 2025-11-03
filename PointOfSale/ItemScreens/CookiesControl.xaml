@@ -7,27 +7,28 @@
              mc:Ignorable="d"
              d:DesignHeight="300" d:DesignWidth="320">
 
-    <!-- Two rows: Row 0 = header (name/description/calories), -->
     <Grid Margin="16">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <!--This shows Name, Description, Calories -->
-        <controls:ItemHeaderControl Grid.Row="0"/>
+        <!-- Shows Name, Description, Calories -->
+        <!--<controls:ItemHeaderControl Grid.Row="0"/>-->
 
         <StackPanel Grid.Row="1" Margin="0,12,0,0">
             <TextBlock Text="Flavor:" FontWeight="Bold" Margin="0,8,0,2"/>
-            <ComboBox ItemsSource="{Binding Source={StaticResource cookieTypes}}"
-                      SelectedItem="{Binding Flavor, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                      Width="220"/>
 
-            <TextBlock Text="Count:" FontWeight="Bold" Margin="0,8,0,2"/>
-            <controls:CountBoxControl Value="{Binding CookieCount, Mode=TwoWay}"/>
+            <!-- Bind to the model-provided enum list -->
+            <ComboBox Width="180"
+                      ItemsSource="{Binding FlavorOptions}"
+                      SelectedItem="{Binding Flavor, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
 
-            <TextBlock Margin="0,12,0,0"
-                       Text="{Binding Price, StringFormat=Price: {0:C}}"/>
+            <!-- Bind to your count property -->
+            <!--<controls:CountBoxControl
+                Value="{Binding CookieCount, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />-->
+
+            <TextBlock Margin="0,12,0,0" Text="{Binding Price, StringFormat=Price: {0:C}}"/>
             <TextBlock Text="{Binding Calories, StringFormat=Calories: {0}}"/>
             <TextBlock Text="{Binding PreparationInformation[0]}"/>
         </StackPanel>

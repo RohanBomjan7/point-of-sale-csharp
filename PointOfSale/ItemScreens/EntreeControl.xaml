@@ -20,6 +20,28 @@
                   SelectedItem="{Binding Size, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                   Width="200"/>
 
+        <Button x:Name="MakeComboButton"
+        Content="Make it a Combo"
+        Style="{StaticResource FooterButton}"
+        Margin="0,12,0,8"
+        Click="MakeCombo_Click"/>
+
+
+        <TextBlock Text="Choose Ingredients:" FontWeight="Bold" Margin="0,8,0,4"/>
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Height="220">
+            <ItemsControl ItemsSource="{Binding PossibleIngredients}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <CheckBox
+                    Content="{Binding Name}"
+                    IsChecked="{Binding Included, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                    Margin="0,2,0,2"/>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+        
+
         <TextBlock Margin="0,12,0,0" Text="{Binding Price, StringFormat=Price: {0:C}}"/>
         <TextBlock Text="{Binding Calories, StringFormat=Calories: {0}}"/>
     </StackPanel>

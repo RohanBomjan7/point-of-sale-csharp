@@ -139,17 +139,20 @@ namespace SubHero.Data.Entrees
         /// </summary>
         protected abstract decimal MediumBasePrice { get; }
 
+        protected virtual decimal AddedIngredientsCost =>
+        Ingredients.Values.Where(i => i.Included && !i.Default).Sum(i => i.UnitCost);
+
         /// <summary>
         /// Price adjusted by <see cref="Size"/>:
         /// Small = Medium − 3.00; Medium = base; Large = Medium + 2.00.
         /// </summary>
-        public virtual decimal Price => Size switch
+        public decimal Price => (Size switch
         {
             SizeType.Small => MediumBasePrice - 3.00m,
             SizeType.Medium => MediumBasePrice,
             SizeType.Large => MediumBasePrice + 2.00m,
             _ => MediumBasePrice
-        };
+        }) + AddedIngredientsCost;
 
         /// <summary>
         /// Calories contributed by the selected <see cref="Bread"/> before ingredients.
@@ -256,6 +259,48 @@ namespace SubHero.Data.Entrees
             BreadType.Wrap => "Wrap",
             _ => b.ToString()
         };
+
+        // 1) Wire-up once for every IngredientItem
+        private void OnIngredientChanged(object? sender, PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName == nameof(IngredientItem.Included))
+            {
+                OnPropertyChanged(nameof(Price));
+                OnPropertyChanged(nameof(Calories));
+                OnPropertyChanged(nameof(PreparationInformation));
+            }
+        }
+
+        // 2a) Add/replace the whole set at once (nice for constructors)
+        protected void SetIngredients(IEnumerable<(IngredientType type, bool isDefault)> items)
+        {
+            Ingredients.Clear();
+
+            foreach (var (type, isDefault) in items)
+            {
+                var ing = new IngredientItem(type, isDefault); // starts Included = isDefault
+                ing.PropertyChanged += OnIngredientChanged;
+                Ingredients[type] = ing;
+            }
+
+            OnPropertyChanged(nameof(Price));
+            OnPropertyChanged(nameof(Calories));
+            OnPropertyChanged(nameof(PreparationInformation));
+        }
+
+        // 2b) Or add one at a time
+        protected void AddIngredient(IngredientType type, bool isDefault)
+        {
+            var ing = new IngredientItem(type, isDefault);
+            ing.PropertyChanged += OnIngredientChanged;
+            Ingredients[type] = ing;
+
+            OnPropertyChanged(nameof(Price));
+            OnPropertyChanged(nameof(Calories));
+            OnPropertyChanged(nameof(PreparationInformation));
+        }
+        public Array SizeOption => Enum.GetValues(typeof(SizeType));
+        public Array BreadOption=> Enum.GetValues(typeof(BreadType));
 
         /// <summary>
         /// Returns the display name for list controls.

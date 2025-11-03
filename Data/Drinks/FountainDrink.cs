@@ -237,5 +237,7 @@ namespace SubHero.Data.Drinks
             SodaType.DrPepper => "Dr. Pepper",
             _ => t.ToString()
         };
+        public Array SizeOptions => Enum.GetValues(typeof(SizeType));
+        public Array BreadOptions => Enum.GetValues(typeof(BreadType));
     }
 }

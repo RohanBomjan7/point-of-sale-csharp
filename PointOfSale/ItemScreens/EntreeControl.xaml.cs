@@ -12,6 +12,10 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
+using SubHero.Data;
+using SubHero.Data.Drinks;
+using SubHero.Data.Entrees;
+using SubHero.Data.Sides;
 
 namespace SubHero.PointOfSale.ItemScreens
 {
@@ -20,7 +24,22 @@ namespace SubHero.PointOfSale.ItemScreens
     /// </summary>
     public partial class EntreeControl : UserControl
     {
-        public EntreeControl() => InitializeComponent();
+        public event EventHandler<Combo>? ComboRequested;
+
+        public EntreeControl() { InitializeComponent(); }
+
+        // EntreeControl.xaml.cs
+        private void MakeCombo_Click(object sender, RoutedEventArgs e)
+        {
+            if (DataContext is SubHero.Data.Entrees.Entree entree)
+            {
+                var combo = new SubHero.Data.Combo(entree);  // keep the current entree customizations
+                (Application.Current.MainWindow as SubHero.PointOfSale.MainWindow)
+                    ?.ShowEditorFor(combo);
+            }
+        }
+
+        public void HideMakeComboButton() => MakeComboButton.Visibility = Visibility.Hidden;
     }
 }
 

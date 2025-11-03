@@ -34,13 +34,15 @@ namespace SubHero.PointOfSale
         {
             InitializeComponent();
 
-            // Wire menu → add & customize
-            Menu.Bind(_order);
-            Menu.ItemAdded += item => ShowEditorFor(item);
+            //// Wire menu → add & customize
+            //Menu.Bind(_order);
+            //Menu.ItemAdded += item => ShowEditorFor(item);
 
-            // Wire summary → edit existing items
-            Summary.Bind(_order);
-            Summary.EditRequested += item => ShowEditorFor(item);
+            //// Wire summary → edit existing items
+            //Summary.Bind(_order);
+            //Summary.EditRequested += item => ShowEditorFor(item);
+            //EntreeScreen.ComboRequested += OnComboRequested;
+            //ComboScreen.EditRequested += OnEditRequested;
         }
 
         /// <summary>
@@ -62,32 +64,45 @@ namespace SubHero.PointOfSale
         /// Hides all other screens and sets the relevant <see cref="DataContext"/>.
         /// </summary>
         /// <param name="item">The menu item to be customized or edited.</param>
-        private void ShowEditorFor(IMenuItem item)
+        public void ShowEditorFor(IMenuItem item)
         {
-            Menu.Visibility = Visibility.Collapsed;
-            FountainDrinkScreen.Visibility = Visibility.Collapsed;
-            EntreeScreen.Visibility = Visibility.Collapsed;
-            CookiesScreen.Visibility = Visibility.Collapsed;
+            //Menu.Visibility = Visibility.Collapsed;
+            //Summary.Visibility = Visibility.Visible;
 
-            switch (item)
-            {
-                case FountainDrink fd:
-                    FountainDrinkScreen.DataContext = fd;
-                    FountainDrinkScreen.Visibility = Visibility.Visible;
-                    break;
-                case Entree e:
-                    EntreeScreen.DataContext = e;
-                    EntreeScreen.Visibility = Visibility.Visible;
-                    break;
-                case Cookies c:
-                    CookiesScreen.DataContext = c;
-                    CookiesScreen.Visibility = Visibility.Visible;
-                    break;
-                default:
-                    // No special editor — show the main menu instead
-                    Menu.Visibility = Visibility.Visible;
-                    break;
-            }
+            //FountainDrinkScreen.Visibility = Visibility.Collapsed;
+            //EntreeScreen.Visibility = Visibility.Collapsed;
+            //CookiesScreen.Visibility = Visibility.Collapsed;
+            //SideSaladScreen.Visibility = Visibility.Collapsed;
+            //ComboScreen.Visibility = Visibility.Collapsed;
+
+            //switch (item)
+            //{
+            //    case FountainDrink fd:
+            //        FountainDrinkScreen.DataContext = fd;
+            //        FountainDrinkScreen.Visibility = Visibility.Visible;
+            //        break;
+            //    case Entree e:
+            //        EntreeScreen.DataContext = e;
+            //        EntreeScreen.Visibility = Visibility.Visible;
+            //        break;
+            //    case Cookies c:
+            //        CookiesScreen.DataContext = c;
+            //        CookiesScreen.Visibility = Visibility.Visible;
+            //        break;
+            //    case SideSalad ss:
+            //        SideSaladScreen.DataContext = ss;
+            //        SideSaladScreen.Visibility = Visibility.Visible;
+            //        break;
+
+            //    case Combo combo:
+            //        ComboScreen.DataContext = combo;
+            //        ComboScreen.Visibility = Visibility.Visible;
+            //        break;
+
+            //    default:
+            //        Menu.Visibility = Visibility.Visible;
+            //        break;
+            //}
         }
 
         /// <summary>
@@ -95,12 +110,14 @@ namespace SubHero.PointOfSale
         /// </summary>
         /// <param name="sender">The object that triggered this event.</param>
         /// <param name="e">The event data.</param>
-        private void BackToMenu_Click(object sender, RoutedEventArgs e)
+        public void BackToMenu_Click(object sender, RoutedEventArgs e)
         {
-            Menu.Visibility = Visibility.Visible;
-            FountainDrinkScreen.Visibility = Visibility.Collapsed;
-            EntreeScreen.Visibility = Visibility.Collapsed;
-            CookiesScreen.Visibility = Visibility.Collapsed;
+            //Menu.Visibility = Visibility.Visible;
+            //FountainDrinkScreen.Visibility = Visibility.Collapsed;
+            //EntreeScreen.Visibility = Visibility.Collapsed;
+            //CookiesScreen.Visibility = Visibility.Collapsed;
+            //SideSaladScreen.Visibility = Visibility.Collapsed;
+            //ComboScreen.Visibility = Visibility.Collapsed;
         }
 
         /// <summary>
@@ -112,13 +129,13 @@ namespace SubHero.PointOfSale
         private void CancelOrder_Click(object sender, RoutedEventArgs e)
         {
             // Keep the SAME number; start a fresh cart
-            int currentNumber = _order.Number;
-            _order = new Order(currentNumber);
+            //int currentNumber = _order.Number;
+            //_order = new Order(currentNumber);
 
-            Menu.Bind(_order);
-            Summary.Bind(_order);
+            //Menu.Bind(_order);
+            //Summary.Bind(_order);
 
-            BackToMenu_Click(sender, e);
+            //BackToMenu_Click(sender, e);
         }
 
         /// <summary>
@@ -129,11 +146,41 @@ namespace SubHero.PointOfSale
         /// <param name="e">The event data.</param>
         private void CompleteOrder_Click(object sender, RoutedEventArgs e)
         {
-            _order = new Order();
+            //var vm = new PaymentViewModel(_order);
+            //PaymentScreen.DataContext = vm;         
 
-            Menu.Bind(_order);
-            Summary.Bind(_order);
-            BackToMenu_Click(sender, e);
+            //Menu.Visibility = Visibility.Collapsed;
+            //EntreeScreen.Visibility = Visibility.Collapsed;
+            //CookiesScreen.Visibility = Visibility.Collapsed;
+            //FountainDrinkScreen.Visibility = Visibility.Collapsed;
+            //SideSaladScreen.Visibility = Visibility.Collapsed;
+            //ComboScreen.Visibility = Visibility.Collapsed;
+
+            //// show payment
+            //PaymentScreen.Visibility = Visibility.Visible;   
+        }
+        private void OnComboRequested(object? sender, Combo combo)
+        {
+            var entree = combo.SandwichChoice;
+            if (_order.Contains(entree))
+            {
+                _order.Remove(entree);
+                _order.Add(combo);
+            }
+            else
+            {
+                _order.Add(combo);
+            }
+
+            BackToMenu_Click(this, new RoutedEventArgs());
+        }
+
+        public void StartNewOrderAfterPayment()
+        {
+            //_order = new Order(); // NEW number here
+            //Menu.Bind(_order);
+            //Summary.Bind(_order);
+            //BackToMenu_Click(this, new RoutedEventArgs());
         }
     }
 }

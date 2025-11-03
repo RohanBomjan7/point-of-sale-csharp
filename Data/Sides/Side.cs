@@ -57,6 +57,14 @@ namespace SubHero.Data.Sides
         /// </summary>
         public abstract IEnumerable<string> PreparationInformation { get;}
 
+        protected void RaiseComputed()
+        {
+            OnPropertyChanged(nameof(Price));
+            OnPropertyChanged(nameof(Calories));
+            OnPropertyChanged(nameof(PreparationInformation));
+        }
+
+
         /// <summary>
         /// Returns the display name of this menu item for the GUI lists
         /// </summary>

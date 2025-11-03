@@ -40,14 +40,7 @@ namespace SubHero.Data.Sides
         public bool Sliced
         {
             get => _sliced;
-            set
-            {
-                if (_sliced == value) return;
-                _sliced = value;
-                OnPropertyChanged();                    
-                OnPropertyChanged(nameof(Price));        
-                OnPropertyChanged(nameof(PreparationInformation)); 
-            }
+            set { if (_sliced != value) { _sliced = value; OnPropertyChanged(); OnPropertyChanged(nameof(PreparationInformation)); } }
         }
 
         /// <summary>

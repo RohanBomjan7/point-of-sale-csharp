@@ -1,0 +1,54 @@
+﻿<UserControl x:Class="SubHero.PointOfSale.ItemScreens.SideSaladControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:data="clr-namespace:SubHero.Data;assembly=SubHero.Data"
+             xmlns:controls="clr-namespace:SubHero.PointOfSale.Controls"
+             mc:Ignorable="d"
+             d:DesignHeight="420" d:DesignWidth="360">
+
+    <Grid Margin="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <!-- Header: name/description/calories -->
+            <RowDefinition Height="Auto"/>
+            <!-- "Choose Ingredients" label -->
+            <RowDefinition Height="*"  />
+            <!-- Scroll list of checkboxes -->
+            <RowDefinition Height="Auto"/>
+            <!-- Price and live prep info -->
+        </Grid.RowDefinitions>
+
+        <!-- Header shared with all items (binds Name, Description, Calories) -->
+        <controls:ItemHeaderControl Grid.Row="0"/>
+
+        <!-- Section title -->
+        <TextBlock Grid.Row="1"
+                   Text="Choose Ingredients:"
+                   FontWeight="SemiBold"
+                   Margin="0,8,0,4"/>
+
+        <!-- Checkboxes for ingredients -->
+        <ScrollViewer Grid.Row="2"
+                      VerticalScrollBarVisibility="Auto">
+            <ItemsControl ItemsSource="{Binding PossibleIngredients}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <CheckBox Content="{Binding Name}"
+                                  IsChecked="{Binding Included, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                  Margin="0,3,0,3"/>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+
+        <!-- Price + (optional) first prep line preview -->
+        <StackPanel Grid.Row="3" Margin="0,10,0,0">
+            <TextBlock Text="{Binding Price, StringFormat=Price: {0:C}}"
+                       FontWeight="SemiBold"/>
+            <!-- If you want to preview prep info, uncomment this: -->
+            <!-- <TextBlock Text="{Binding PreparationInformation[0]}" /> -->
+        </StackPanel>
+    </Grid>
+</UserControl>

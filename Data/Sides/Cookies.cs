@@ -9,6 +9,7 @@ using SubHero.Data.Sides;
 
 namespace SubHero.Data.Sides
 {
+    public enum CookieType { ChocolateChip = 150, OatmealRaisin = 140, Sugar = 130 }
     /// <summary>
     /// Represents freshly baked cookies offered as a side item.
     /// Customers can choose a flavor and adjust the number of cookies (2–6).
@@ -113,26 +114,23 @@ namespace SubHero.Data.Sides
         /// <summary>
         /// Total calories = <c>CookieCount × PerCookie(Flavor)</c>.
         /// </summary>
-        public override uint Calories => (uint)(_cookieCount * PerCookie(_flavor));
+        public override uint Calories => (uint)_cookieCount * (uint)_flavor;
 
         /// <summary>
         /// Preparation details shown in the order summary.
         /// Example: "3 Peanut Butter Cookies".
         /// </summary>
-        public override IEnumerable<string> PreparationInformation
+        public override IEnumerable<string> PreparationInformation =>
+            new[] { $"{_cookieCount} {FlavorToText(_flavor)} Cookies" };
+
+        private static string FlavorToText(CookieType f) => f switch
         {
-            get
-            {
-                string flavor = _flavor switch
-                {
-                    CookieType.ChocolateChip => "Chocolate Chip",
-                    CookieType.OatmealRaisin => "Oatmeal Raisin",
-                    CookieType.PeanutButter => "Peanut Butter",
-                    _ => "Sugar"
-                };
-                return new[] { $"{_cookieCount} {flavor} Cookies" };
-            }
-        }
+            CookieType.ChocolateChip => "Chocolate Chip",
+            CookieType.OatmealRaisin => "Oatmeal Raisin",
+            CookieType.Sugar => "Sugar",
+            CookieType.PeanutButter => "Peanut Butter",
+            _ => f.ToString()
+        };
 
         /// <summary>
         /// Returns calories per cookie for a given flavor.
@@ -147,6 +145,7 @@ namespace SubHero.Data.Sides
             CookieType.PeanutButter => 190,
             _ => 0
         };
+        public Array FlavorOptions => Enum.GetValues(typeof(CookieType));
     }
 }
 

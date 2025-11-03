@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -9,91 +10,50 @@ using SubHero.Data.Ingredients;
 namespace SubHero.Data.Sides
 {
     /// <summary>
-    /// Represents a customizable garden side salad with assorted veggies, cheese, and dressing.
-    /// Inherits common functionality from <see cref="Side"/>.
+    /// A customizable garden side salad with veggies, cheese, and dressing.
+    /// Notifies the UI when ingredients change so Price/Calories/PreparationInformation update live.
     /// </summary>
     public sealed class SideSalad : Side
     {
         /// <summary>
-        /// Initializes a new instance of the <see cref="SideSalad"/> class
-        /// with its default and optional ingredients.
-        /// </summary>
-        public SideSalad()
-        {
-            // Default-included ingredients
-            Add(IngredientType.FetaCheese, def: true, on: true);
-            Add(IngredientType.Tomato, def: true, on: true);
-            Add(IngredientType.Cucumber, def: true, on: true);
-            Add(IngredientType.RedOnion, def: true, on: true);
-            Add(IngredientType.RanchDressing, def: true, on: true);
-
-            // Optional ingredient (not included by default)
-            Add(IngredientType.Avocado, def: false, on: false);
-        }
-        /// <summary>
-        /// tomato
-        /// </summary>
-        public bool Tomato
-        {
-            get => Ingredients[IngredientType.Tomato].Included;
-            set => Ingredients[IngredientType.Tomato].Included = value;
-        }
-        /// <summary>
-        /// red
-        /// </summary>
-        public bool RedOnion
-        {
-            get => Ingredients[IngredientType.RedOnion].Included;
-            set => Ingredients[IngredientType.RedOnion].Included = value;
-        }
-        /// <summary>
-        /// avocado
-        /// </summary>
-        public bool Avocado
-        {
-            get => Ingredients[IngredientType.Avocado].Included;
-            set => Ingredients[IngredientType.Avocado].Included = value;
-        }
-
-        /// <summary>
-        /// Gets the ingredient collection for this side salad.
-        /// Each <see cref="IngredientItem"/> tracks whether it is included by default and currently included.
+        /// All ingredients for this salad (keyed by type).
         /// </summary>
         public Dictionary<IngredientType, IngredientItem> Ingredients { get; } = new();
 
-        /// <summary>The display name of this side item.</summary>
+        /// <summary>
+        /// A bindable sequence of ingredients for the UI to list (e.g., CheckBoxes).
+        /// </summary>
+        public IEnumerable<IngredientItem> PossibleIngredients =>
+            Ingredients.Values.OrderBy(i => i.Name);
+
+        /// <summary>The display name.</summary>
         public override string Name => "Side Salad";
 
-        /// <summary>A short description of this side item.</summary>
+        /// <summary>Short description.</summary>
         public override string Description => "Garden salad with lots of veggies";
 
         /// <summary>
-        /// Gets the price of the salad.
-        /// Base price = $4.99; +$1.00 if avocado is included.
+        /// Base = $4.99; +$1.00 if avocado is included.
         /// </summary>
         public override decimal Price =>
-            4.99m + (Ingredients[IngredientType.Avocado].Included ? 1.00m : 0m);
+            4.99m + (Ingredients.TryGetValue(IngredientType.Avocado, out var avo) && avo.Included ? 1.00m : 0m);
 
         /// <summary>
-        /// Gets the total calories of the salad.
-        /// <list type="bullet">
-        ///   <item><description>Base greens = 20 calories</description></item>
-        ///   <item><description>Ranch dressing adds its calories if included</description></item>
-        ///   <item><description>Avocado adds its calories if included</description></item>
-        ///   <item><description>All other included ingredients contribute double their normal calories (larger portion size)</description></item>
-        /// </list>
+        /// Total calories:
+        /// greens = 20, + dressing if included, + avocado if included,
+        /// + double portion for other included ingredients.
         /// </summary>
         public override uint Calories
         {
             get
             {
-                int total = 20; // greens
+                int total = 20; // greens baseline
 
-                if (Ingredients[IngredientType.RanchDressing].Included)
-                    total += (int)Ingredients[IngredientType.RanchDressing].Calories;
+                if (Ingredients.TryGetValue(IngredientType.RanchDressing, out var ranch) && ranch.Included)
+                    total += (int)ranch.Calories;
 
-                if (Ingredients[IngredientType.Avocado].Included)
-                    total += (int)Ingredients[IngredientType.Avocado].Calories;
+                if (Ingredients.TryGetValue(IngredientType.Avocado, out var avo) && avo.Included)
+                    total += (int)avo.Calories;
 
                 foreach (var ing in Ingredients.Values.Where(i =>
                              i.Included &&
@@ -108,13 +68,9 @@ namespace SubHero.Data.Sides
         }
 
         /// <summary>
-        /// Gets the preparation instructions for this side salad.
-        /// Includes:
-        /// <list type="bullet">
-        ///   <item><description>"Hold ..." for default ingredients that are excluded</description></item>
-        ///   <item><description>"Add ..." for optional ingredients that are included</description></item>
-        /// </list>
-        /// Instructions are ordered alphabetically by ingredient name.
+        /// Preparation instructions:
+        /// • “Hold …” for default ingredients that are removed
+        /// • “Add …” for optional ingredients that are included
         /// </summary>
         public override IEnumerable<string> PreparationInformation
         {
@@ -122,40 +78,84 @@ namespace SubHero.Data.Sides
             {
                 var info = new List<string>();
 
-                // fixed order for default items
+                // default-order for readability
                 var defaultOrder = new[]
                 {
-            IngredientType.Tomato,
-            IngredientType.RedOnion,
-            IngredientType.Cucumber,
-            IngredientType.FetaCheese,
-            IngredientType.RanchDressing
-        };
+                    IngredientType.Tomato,
+                    IngredientType.RedOnion,
+                    IngredientType.Cucumber,
+                    IngredientType.FetaCheese,
+                    IngredientType.RanchDressing
+                };
 
                 foreach (var t in defaultOrder)
                 {
-                    var ing = Ingredients[t];
-                    if (ing.Default && !ing.Included)
+                    if (Ingredients.TryGetValue(t, out var ing) && ing.Default && !ing.Included)
                         info.Add("Hold " + ing.Name);
                 }
 
-                // non-default adds (only Avocado for salad)
-                var avocado = Ingredients[IngredientType.Avocado];
-                if (!avocado.Default && avocado.Included)
-                    info.Add("Add " + avocado.Name);
+                // optional add: Avocado
+                if (Ingredients.TryGetValue(IngredientType.Avocado, out var avo) && !avo.Default && avo.Included)
+                    info.Add("Add " + avo.Name);
 
                 return info;
             }
         }
 
+        /// <summary>
+        /// Build the salad with defaults and hook change events so the UI updates.
+        /// </summary>
+        public SideSalad()
+        {
+            // Default-included
+            Add(IngredientType.FetaCheese, def: true, on: true);
+            Add(IngredientType.Tomato, def: true, on: true);
+            Add(IngredientType.Cucumber, def: true, on: true);
+            Add(IngredientType.RedOnion, def: true, on: true);
+            Add(IngredientType.RanchDressing, def: true, on: true);
+
+            // Optional
+            Add(IngredientType.Avocado, def: false, on: false);
+        }
 
         /// <summary>
-        /// Helper to register an ingredient with its default and included state.
+        /// Convenience toggles (optional; handy for simple bindings or tests).
         /// </summary>
-        /// <param name="t">The ingredient type.</param>
-        /// <param name="def">Whether this ingredient is included by default.</param>
-        /// <param name="on">Whether this ingredient is currently included.</param>
-        private void Add(IngredientType t, bool def, bool on) =>
-            Ingredients[t] = new IngredientItem(t) { Default = def, Included = on };
+        public bool Tomato
+        {
+            get => Ingredients[IngredientType.Tomato].Included;
+            set => Ingredients[IngredientType.Tomato].Included = value;
+        }
+        public bool RedOnion
+        {
+            get => Ingredients[IngredientType.RedOnion].Included;
+            set => Ingredients[IngredientType.RedOnion].Included = value;
+        }
+        public bool Avocado
+        {
+            get => Ingredients[IngredientType.Avocado].Included;
+            set => Ingredients[IngredientType.Avocado].Included = value;
+        }
+
+        // ---------- helpers ----------
+
+        /// <summary>
+        /// Register an ingredient and hook its PropertyChanged so we can forward updates.
+        /// </summary>
+        private void Add(IngredientType t, bool def, bool on)
+        {
+            var item = new IngredientItem(t) { Default = def, Included = on };
+            // bubble up when a checkbox (Included) changes
+            item.PropertyChanged += (_, e) =>
+            {
+                if (e.PropertyName == nameof(IngredientItem.Included))
+                {
+                    OnPropertyChanged(nameof(Price));
+                    OnPropertyChanged(nameof(Calories));
+                    OnPropertyChanged(nameof(PreparationInformation));
+                }
+            };
+            Ingredients[t] = item;
+        }
     }
 }

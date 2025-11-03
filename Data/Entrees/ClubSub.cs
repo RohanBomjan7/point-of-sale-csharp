@@ -87,7 +87,7 @@ namespace SubHero.Data.Entrees
                 bool swiss = Ingredients[IngredientType.SwissCheese].Included;
                 if (cheddar && swiss) m += 1.00m;
 
-                if (Ingredients[IngredientType.Avocado].Included) m += 1.00m;
+                if (Ingredients[IngredientType.Avocado].Included) m += 0.50m;
 
                 return m;
             }

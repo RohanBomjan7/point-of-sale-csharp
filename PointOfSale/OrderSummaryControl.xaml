@@ -20,18 +20,18 @@
         <!-- Header: Number -->
         <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,8">
             <TextBlock Text="Order number: " FontWeight="Bold"/>
-            <TextBlock Text="{Binding Number}"/>
+            <TextBlock Text="{Binding Number, Mode=OneWay}"/>
         </StackPanel>
 
         <!-- Header: Date -->
         <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,8">
             <TextBlock Text="Date: " FontWeight="Bold"/>
-            <TextBlock Text="{Binding PlacedAt, StringFormat={}{0:G}}"/>
+            <TextBlock Text="{Binding PlacedAt, Mode=OneWay, StringFormat={}{0:G}}"/>
         </StackPanel>
 
         <ListView x:Name="ItemsList"
-          Grid.Row="2" Margin="0,0,0,8"
-          ItemsSource="{Binding}">
+                Grid.Row="2" Margin="0,0,0,8"
+                ItemsSource="{Binding}">
             <ListView.ItemTemplate>
                 <DataTemplate>
                     <Grid Margin="0,4">
@@ -43,6 +43,7 @@
                         <!-- LEFT: item info -->
                         <StackPanel>
                             <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
+                            <TextBlock Text="{Binding Calories, Mode=OneWay, StringFormat=Calories: {0}}"/>
                             <ItemsControl ItemsSource="{Binding PreparationInformation}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
@@ -50,7 +51,7 @@
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
-                            <TextBlock Text="{Binding Price, StringFormat={}{0:C}}" />
+                            <TextBlock Text="{Binding Price, Mode=OneWay, StringFormat={}{0:C}}" />
                         </StackPanel>
 
                         <!-- RIGHT: edit/remove -->
@@ -71,17 +72,17 @@
         <!-- Totals -->
         <StackPanel Grid.Row="3" Orientation="Horizontal">
             <TextBlock Text="Subtotal: " FontWeight="SemiBold"/>
-            <TextBlock Text="{Binding Subtotal, StringFormat={}{0:C}}"/>
+            <TextBlock Text="{Binding Subtotal, Mode=OneWay, StringFormat={}{0:C}}"/>
         </StackPanel>
 
         <StackPanel Grid.Row="4" Orientation="Horizontal">
             <TextBlock Text="Tax: " FontWeight="SemiBold"/>
-            <TextBlock Text="{Binding Tax, StringFormat={}{0:C}}"/>
+            <TextBlock Text="{Binding Tax, Mode=OneWay, StringFormat={}{0:C}}"/>
         </StackPanel>
 
         <StackPanel Grid.Row="5" Orientation="Horizontal">
             <TextBlock Text="Total: " FontWeight="SemiBold"/>
-            <TextBlock Text="{Binding Total, StringFormat={}{0:C}}"/>
+            <TextBlock Text="{Binding Total, Mode=OneWay, StringFormat={}{0:C}}"/>
         </StackPanel>
     </Grid>
 </UserControl>
