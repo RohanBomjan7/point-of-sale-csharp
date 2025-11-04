@@ -23,6 +23,13 @@
             <TextBlock Text="{Binding Number, Mode=OneWay}"/>
         </StackPanel>
 
+        <!-- Summary list item template -->
+        <StackPanel>
+            <TextBlock Text="{Binding Name}"/>
+            <TextBlock Text="{Binding Price, StringFormat={}{0:C}, Mode=OneWay}"/>
+            <ItemsControl ItemsSource="{Binding PreparationInformation}" />
+        </StackPanel>
+
         <!-- Header: Date -->
         <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,8">
             <TextBlock Text="Date: " FontWeight="Bold"/>

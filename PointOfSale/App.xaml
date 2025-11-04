@@ -11,34 +11,34 @@
     <Application.Resources>
 
         <!-- SizeType -->
-        <!--<ObjectDataProvider x:Key="sizes" MethodName="GetValues" ObjectType="{x:Type sys:Enum}">
+        <ObjectDataProvider x:Key="sizes" MethodName="GetValues" ObjectType="{x:Type sys:Enum}">
             <ObjectDataProvider.MethodParameters>
                 <x:Type TypeName="enums:SizeType"/>
             </ObjectDataProvider.MethodParameters>
-        </ObjectDataProvider>-->
+        </ObjectDataProvider>
 
         <!-- BreadType -->
-        <!--<ObjectDataProvider x:Key="breads" MethodName="GetValues" ObjectType="{x:Type sys:Enum}">
+        <ObjectDataProvider x:Key="breads" MethodName="GetValues" ObjectType="{x:Type sys:Enum}">
             <ObjectDataProvider.MethodParameters>
                 <x:Type TypeName="enums:BreadType"/>
             </ObjectDataProvider.MethodParameters>
-        </ObjectDataProvider>-->
+        </ObjectDataProvider>
 
         <!-- FountainDrink.SodaType -->
-        <!--<ObjectDataProvider x:Key="sodaTypes" MethodName="GetValues" ObjectType="{x:Type sys:Enum}">
+        <ObjectDataProvider x:Key="sodaTypes" MethodName="GetValues" ObjectType="{x:Type sys:Enum}">
             <ObjectDataProvider.MethodParameters>
                 <x:Type TypeName="drinks:FountainDrink+SodaType"/>
             </ObjectDataProvider.MethodParameters>
-        </ObjectDataProvider>-->
+        </ObjectDataProvider>
 
         <!-- Cookies.CookieType -->
-        <!--<ObjectDataProvider x:Key="cookieTypes" MethodName="GetValues" ObjectType="{x:Type sys:Enum}">
+        <ObjectDataProvider x:Key="cookieTypes" MethodName="GetValues" ObjectType="{x:Type sys:Enum}">
             <ObjectDataProvider.MethodParameters>
                 <x:Type TypeName="sides:Cookies+CookieType"/>
             </ObjectDataProvider.MethodParameters>
-        </ObjectDataProvider>-->
+            </ObjectDataProvider>
 
-        <Style x:Key="FooterButton" TargetType="Button">
+            <Style x:Key="FooterButton" TargetType="Button">
             <Setter Property="Height" Value="44"/>
             <Setter Property="MinWidth" Value="160"/>
             <Setter Property="Margin" Value="12,0,12,0"/>

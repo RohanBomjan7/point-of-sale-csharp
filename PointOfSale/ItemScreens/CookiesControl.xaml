@@ -14,7 +14,7 @@
         </Grid.RowDefinitions>
 
         <!-- Shows Name, Description, Calories -->
-        <!--<controls:ItemHeaderControl Grid.Row="0"/>-->
+        <controls:ItemHeaderControl Grid.Row="0"/>
 
         <StackPanel Grid.Row="1" Margin="0,12,0,0">
             <TextBlock Text="Flavor:" FontWeight="Bold" Margin="0,8,0,2"/>

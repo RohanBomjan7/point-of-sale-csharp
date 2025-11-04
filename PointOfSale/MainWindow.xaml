@@ -9,9 +9,8 @@
         Title="Sub Hero"
         Width="1080" Height="720">
 
-    <!-- GLOBAL STYLES -->
     <Window.Resources>
-        <Style x:Key="FooterButton" TargetType="Button">
+        <Style x:Key="FooterButton" TargetType="Button" BasedOn="{x:Null}">
             <Setter Property="Height" Value="50"/>
             <Setter Property="Width"  Value="220"/>
             <Setter Property="Margin" Value="16,12"/>
@@ -29,8 +28,7 @@
                                 Background="{TemplateBinding Background}"
                                 BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="{TemplateBinding BorderThickness}">
-                            <ContentPresenter HorizontalAlignment="Center"
-                                              VerticalAlignment="Center"/>
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
@@ -46,10 +44,8 @@
         </Style>
     </Window.Resources>
 
-    <!-- = MAIN LAYOUT GRID-->
     <Grid Margin="0">
-
-        <!-- Two columns: Menu (left) and Summary (right) -->
+        <!-- two columns: menu (left), summary (right) -->
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="3*"/>
             <!-- Menu -->
@@ -57,7 +53,7 @@
             <!-- Summary -->
         </Grid.ColumnDefinitions>
 
-        <!-- Two rows: content + footer -->
+        <!-- two rows: content + footer -->
         <Grid.RowDefinitions>
             <RowDefinition Height="*"/>
             <!-- content area -->
@@ -65,72 +61,57 @@
             <!-- footer buttons -->
         </Grid.RowDefinitions>
 
-        <!-- LEFT: MENU  -->
         <local:MenuItemSelectionControl x:Name="Menu"
                                         Grid.Row="0" Grid.Column="0"
                                         Margin="8"/>
 
-        <!--  RIGHT: ORDER SUMMARY  -->
         <local:OrderSummaryControl x:Name="Summary"
                                    Grid.Row="0" Grid.Column="1"
                                    Margin="8"/>
 
-        <!--  PAYMENT SCREEN -->
-        <!--<local:PaymentControl x:Name="PaymentScreen"
-                              Grid.Row="0" Grid.Column="0"
-                              Grid.ColumnSpan="2"
-                              Visibility="Collapsed"
-                              Margin="8"/>-->
+        <itemScreens:PaymentControl x:Name="PaymentScreen"
+                      Grid.Row="0" Grid.Column="0"
+                      Grid.ColumnSpan="2"
+                      Visibility="Collapsed"
+                      Margin="8"/>
 
-        <!--  ITEM SCREENS (Collapsed by default) -->
-        <!--<itemScreens:FountainDrinkControl x:Name="FountainDrinkScreen"
+        <itemScreens:FountainDrinkControl x:Name="FountainDrinkScreen"
                                           Grid.Row="0" Grid.Column="0"
                                           Grid.ColumnSpan="2"
                                           Visibility="Collapsed"
-                                          Margin="8"/>-->
+                                          Margin="8"/>
 
-        <!--<itemScreens:EntreeControl x:Name="EntreeScreen"
+        <itemScreens:EntreeControl x:Name="EntreeScreen"
                                    Grid.Row="0" Grid.Column="0"
-                                   Grid.ColumnSpan="2"
                                    Visibility="Collapsed"
-                                   Margin="8"/>-->
+                                   Margin="8"/>
 
-        <!-- <itemScreens:CookiesControl x:Name="CookiesScreen"
+        <itemScreens:CookiesControl x:Name="CookiesScreen"
                                     Grid.Row="0" Grid.Column="0"
                                     Grid.ColumnSpan="2"
                                     Visibility="Collapsed"
-                                    Margin="8"/>-->
+                                    Margin="8"/>
 
-        <!-- <itemScreens:ComboControl x:Name="ComboScreen"
-                                  Grid.Row="0" Grid.Column="0"
-                                  Grid.ColumnSpan="2"
-                                  Visibility="Collapsed"
-                                  Margin="8"/> -->
+        <itemScreens:SideSaladControl x:Name="SideSaladScreen"
+                            Grid.Row="0" Grid.Column="0"
+                            Grid.ColumnSpan="2"
+                            Visibility="Collapsed"
+                            Margin="8"/>
 
-       <!-- <itemScreens:SideSaladControl x:Name="SideSaladScreen"
-                                      Grid.Row="0" Grid.Column="0"
-                                      Grid.ColumnSpan="2"
-                                      Visibility="Collapsed"
-                                      Margin="8"/>-->
+        <itemScreens:ComboControl x:Name="ComboScreen"
+                    Grid.Row="0" Grid.Column="0"
+                    Visibility="Collapsed"
+                    Margin="8"/>
 
-        <!--  FOOTER BUTTONS  -->
         <StackPanel Grid.Row="1" Grid.ColumnSpan="2"
                     Orientation="Horizontal"
                     HorizontalAlignment="Left">
-
-            <Button Style="{StaticResource FooterButton}"
-                    Content="Cancel Order"
+            <Button Style="{StaticResource FooterButton}" Content="Cancel Order"
                     Click="CancelOrder_Click"/>
-
-            <Button Style="{StaticResource FooterButton}"
-                    Content="Back to Menu"
+            <Button Style="{StaticResource FooterButton}" Content="Back to Menu"
                     Click="BackToMenu_Click"/>
-
-            <Button Style="{StaticResource FooterButton}"
-                    Content="Complete Order"
+            <Button Style="{StaticResource FooterButton}" Content="Complete Order"
                     Click="CompleteOrder_Click"/>
-
         </StackPanel>
-
     </Grid>
 </Window>

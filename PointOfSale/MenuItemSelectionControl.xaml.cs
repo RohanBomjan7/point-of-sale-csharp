@@ -67,8 +67,20 @@ namespace SubHero.PointOfSale
             _order.Add(item);
             ItemAdded?.Invoke(item);
         }
+        public event EventHandler<IMenuItem>? EditRequested;
 
-        
+        private void OnEditRequested(IMenuItem item)
+        {
+            EditRequested?.Invoke(this, item);
+        }
+
+        //private void Edit_Click(object sender, RoutedEventArgs e)
+        //{
+        //    if ((sender as FrameworkElement)?.DataContext is IMenuItem item)
+        //    {
+        //        EditRequested?.Invoke(this, item);
+        //    }
+        //}
         //  Entree Button Handlers
 
         /// <summary>

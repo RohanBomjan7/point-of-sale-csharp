@@ -13,11 +13,12 @@ namespace SubHero.Data.Ingredients
     /// Represents a single ingredient option for a menu item, including its
     /// name, calories, unit cost, and default/included states.
     /// </summary>
-    public class IngredientItem : INotifyPropertyChanged
+    public sealed class IngredientItem : INotifyPropertyChanged
     {
         public event PropertyChangedEventHandler? PropertyChanged;
         private void OnPropertyChanged([CallerMemberName] string? p = null)
             => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(p));
+        void OnPC(string n) => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(n));
 
         /// <summary>
         /// Create a new ingredient item for the given <paramref name="ingredient"/>.
