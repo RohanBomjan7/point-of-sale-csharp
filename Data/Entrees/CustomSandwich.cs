@@ -37,12 +37,13 @@ namespace SubHero.Data.Entrees
         public CustomSandwich() : base(BreadType.Wheat)
         {
             foreach (IngredientType t in Enum.GetValues(typeof(IngredientType)))
-                Ingredients[t] = new IngredientItem(t)
-                {
-                    Default = false,
-                    Included = false
-                };
+            {
+                // pick your defaults; below is an example
+                bool def = t is IngredientType.Lettuce or IngredientType.Tomato or IngredientType.RedOnion;
+                AddIngredient(t, def, def);
+            }
         }
+
 
         /// <summary>
         /// Gets the display name of this menu item.

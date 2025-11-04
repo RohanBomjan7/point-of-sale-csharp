@@ -1,26 +1,35 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using System.ComponentModel;
+using System.Runtime.CompilerServices;
 using SubHero.Data.Drinks;
 using SubHero.Data.Entrees;
 using SubHero.Data.Sides;
-using System.ComponentModel;
-using System.Runtime.CompilerServices;
 
 namespace SubHero.Data
 {
     /// <summary>
-    /// A discounted combo meal that bundles an entree, side, and drink
+    /// A discounted combo meal that bundles an entrée, side, and drink
     /// together at 20% off the sum of their prices.
     /// </summary>
     public sealed class Combo : IMenuItem, INotifyPropertyChanged
     {
+        /// <summary>
+        /// Raised when a property value changes.
+        /// </summary>
         public event PropertyChangedEventHandler? PropertyChanged;
+
+        /// <summary>
+        /// Notifies listeners that a property value has changed.
+        /// </summary>
+        /// <param name="name">The name of the changed property. Supplied automatically.</param>
         private void OnPropertyChanged([CallerMemberName] string? name = null)
             => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
 
+        /// <summary>
+        /// Raises change notifications for all values derived from child items:
+        /// <see cref="Price"/>, <see cref="Calories"/>, and <see cref="PreparationInformation"/>.
+        /// </summary>
         private void BubbleAll()
         {
             OnPropertyChanged(nameof(Price));
@@ -34,18 +43,31 @@ namespace SubHero.Data
         private Side _sideChoice = new Chips();
 
         // ---------- Public child properties (always route via Replace* helpers) ----------
+
+        /// <summary>
+        /// The entrée component of the combo.
+        /// Setting this replaces the current entrée and rehooks change notifications.
+        /// </summary>
         public Entree SandwichChoice
         {
             get => _sandwichChoice;
             set => ReplaceEntree(value);
         }
 
+        /// <summary>
+        /// The side component of the combo.
+        /// Setting this replaces the current side and rehooks change notifications.
+        /// </summary>
         public Side SideChoice
         {
             get => _sideChoice;
             set => ReplaceSide(value);
         }
 
+        /// <summary>
+        /// The drink component of the combo.
+        /// Setting this replaces the current drink and rehooks change notifications.
+        /// </summary>
         public Drink DrinkChoice
         {
             get => _drinkChoice;
@@ -53,11 +75,23 @@ namespace SubHero.Data
         }
 
         // ---------- Identity ----------
+
+        /// <summary>
+        /// The display name for the combo.
+        /// </summary>
         public string Name => "Combo";
+
+        /// <summary>
+        /// A short description of what the combo includes.
+        /// </summary>
         public string Description => "A sandwich plus your choice of side and drink (20% off)";
 
         // ---------- Price / Calories / Instructions ----------
-        /// <summary>Discounted price = 80% of (entree + drink + side).</summary>
+
+        /// <summary>
+        /// The discounted price (80% of entrée + drink + side), rounded to two decimals
+        /// using <see cref="MidpointRounding.AwayFromZero"/>.
+        /// </summary>
         public decimal Price
         {
             get
@@ -67,9 +101,14 @@ namespace SubHero.Data
             }
         }
 
-        /// <summary>Total calories = entree + drink + side.</summary>
+        /// <summary>
+        /// The total calories of the combo: entrée + drink + side.
+        /// </summary>
         public uint Calories => _sandwichChoice.Calories + _drinkChoice.Calories + _sideChoice.Calories;
 
+        /// <summary>
+        /// Preparation/instruction lines combining entrée, side, and drink details.
+        /// </summary>
         public IEnumerable<string> PreparationInformation
         {
             get
@@ -93,9 +132,17 @@ namespace SubHero.Data
             }
         }
 
+        /// <summary>
+        /// Returns <see cref="Name"/> for display.
+        /// </summary>
         public override string ToString() => Name;
 
         // ---------- Constructors ----------
+
+        /// <summary>
+        /// Creates a default combo (custom sandwich, medium fountain drink, chips).
+        /// Initializes name selectors to match default choices.
+        /// </summary>
         public Combo()
         {
             // Initialize through properties to ensure hooks are attached
@@ -109,6 +156,12 @@ namespace SubHero.Data
             _drinkChoiceName = "Fountain Drink";
         }
 
+        /// <summary>
+        /// Creates a combo from explicit entrée, side, and drink choices.
+        /// </summary>
+        /// <param name="entree">The entrée.</param>
+        /// <param name="side">The side.</param>
+        /// <param name="drink">The drink.</param>
         public Combo(Entree entree, Side side, Drink drink) : this()
         {
             SandwichChoice = entree;
@@ -116,31 +169,50 @@ namespace SubHero.Data
             DrinkChoice = drink;
         }
 
-        /// <summary>Create a Combo starting from an existing entree (for "Make it a Combo").</summary>
+        /// <summary>
+        /// Creates a combo that starts with an existing entrée (for “Make it a Combo” flows).
+        /// </summary>
+        /// <param name="existingEntree">The entrée instance to include in the combo.</param>
         public Combo(Entree existingEntree) : this()
         {
             SandwichChoice = existingEntree;
         }
 
         // ---------- Hooking / Unhooking children so changes bubble up ----------
+
+        /// <summary>
+        /// Subscribes to <see cref="INotifyPropertyChanged.PropertyChanged"/> on a child item.
+        /// </summary>
+        /// <param name="child">The child to hook (if it supports notifications).</param>
         private void HookChild(object child)
         {
             if (child is INotifyPropertyChanged npc)
                 npc.PropertyChanged += OnChildPropertyChanged;
         }
 
+        /// <summary>
+        /// Unsubscribes from <see cref="INotifyPropertyChanged.PropertyChanged"/> on a child item.
+        /// </summary>
+        /// <param name="child">The child to unhook.</param>
         private void UnhookChild(object? child)
         {
             if (child is INotifyPropertyChanged npc)
                 npc.PropertyChanged -= OnChildPropertyChanged;
         }
 
+        /// <summary>
+        /// Bubbles up child property changes to update combo totals and instructions.
+        /// </summary>
         private void OnChildPropertyChanged(object? sender, PropertyChangedEventArgs e)
         {
             // Any change in a child that could affect price/calories/instructions should bubble up.
             BubbleAll();
         }
 
+        /// <summary>
+        /// Replaces the current entrée with <paramref name="newEntree"/> and rehooks change notifications.
+        /// </summary>
+        /// <param name="newEntree">The new entrée instance.</param>
         private void ReplaceEntree(Entree newEntree)
         {
             if (newEntree is null || ReferenceEquals(newEntree, _sandwichChoice)) return;
@@ -153,6 +225,10 @@ namespace SubHero.Data
             BubbleAll();
         }
 
+        /// <summary>
+        /// Replaces the current side with <paramref name="newSide"/> and rehooks change notifications.
+        /// </summary>
+        /// <param name="newSide">The new side instance.</param>
         private void ReplaceSide(Side newSide)
         {
             if (newSide is null || ReferenceEquals(newSide, _sideChoice)) return;
@@ -165,6 +241,10 @@ namespace SubHero.Data
             BubbleAll();
         }
 
+        /// <summary>
+        /// Replaces the current drink with <paramref name="newDrink"/> and rehooks change notifications.
+        /// </summary>
+        /// <param name="newDrink">The new drink instance.</param>
         private void ReplaceDrink(Drink newDrink)
         {
             if (newDrink is null || ReferenceEquals(newDrink, _drinkChoice)) return;
@@ -178,6 +258,10 @@ namespace SubHero.Data
         }
 
         // ---------- Name lists for ComboBox selections ----------
+
+        /// <summary>
+        /// Display names for all available entrées (used by UI selectors).
+        /// </summary>
         public static string[] AllEntreeNames { get; } = new[]
         {
             "Custom Sandwich", "California Club Wrap", "Club Sub",
@@ -185,18 +269,28 @@ namespace SubHero.Data
             "Veggie Sandwich"
         };
 
+        /// <summary>
+        /// Display names for all available sides (used by UI selectors).
+        /// </summary>
         public static string[] AllSideNames { get; } = new[]
         {
             "Chips", "Cookies", "Side Salad", "Apple"
         };
 
+        /// <summary>
+        /// Display names for all available drinks (used by UI selectors).
+        /// </summary>
         public static string[] AllDrinkNames { get; } = new[]
         {
             "Fountain Drink", "Iced Tea", "Lemonade"
         };
 
         // ---------- Bindable selector properties (used by ComboControl dropdowns) ----------
+
         private string _sandwichChoiceName = "Custom Sandwich";
+        /// <summary>
+        /// The selected entrée name shown in UI. Changing this swaps the underlying <see cref="SandwichChoice"/>.
+        /// </summary>
         public string SandwichChoiceName
         {
             get => _sandwichChoiceName;
@@ -205,12 +299,18 @@ namespace SubHero.Data
                 if (_sandwichChoiceName == value) return;
                 _sandwichChoiceName = value;
                 ReplaceEntreeByName(value);
-                OnPropertyChanged();
-                BubbleAll();
+                OnPropertyChanged();                       // SandwichChoiceName
+                OnPropertyChanged(nameof(SandwichChoice));
+                OnPropertyChanged(nameof(PreparationInformation));
+                OnPropertyChanged(nameof(Price));
+                OnPropertyChanged(nameof(Calories));
             }
         }
 
         private string _sideChoiceName = "Chips";
+        /// <summary>
+        /// The selected side name shown in UI. Changing this swaps the underlying <see cref="SideChoice"/>.
+        /// </summary>
         public string SideChoiceName
         {
             get => _sideChoiceName;
@@ -219,12 +319,18 @@ namespace SubHero.Data
                 if (_sideChoiceName == value) return;
                 _sideChoiceName = value;
                 ReplaceSideByName(value);
-                OnPropertyChanged();
-                BubbleAll();
+                OnPropertyChanged();                    // SideChoiceName
+                OnPropertyChanged(nameof(SideChoice));
+                OnPropertyChanged(nameof(PreparationInformation));
+                OnPropertyChanged(nameof(Price));
+                OnPropertyChanged(nameof(Calories));
             }
         }
 
         private string _drinkChoiceName = "Fountain Drink";
+        /// <summary>
+        /// The selected drink name shown in UI. Changing this swaps the underlying <see cref="DrinkChoice"/>.
+        /// </summary>
         public string DrinkChoiceName
         {
             get => _drinkChoiceName;
@@ -233,12 +339,20 @@ namespace SubHero.Data
                 if (_drinkChoiceName == value) return;
                 _drinkChoiceName = value;
                 ReplaceDrinkByName(value);
-                OnPropertyChanged();
-                BubbleAll();
+                OnPropertyChanged();                     // DrinkChoiceName
+                OnPropertyChanged(nameof(DrinkChoice));
+                OnPropertyChanged(nameof(PreparationInformation));
+                OnPropertyChanged(nameof(Price));
+                OnPropertyChanged(nameof(Calories));
             }
         }
 
         // ---------- Factory switching by name ----------
+
+        /// <summary>
+        /// Replaces the entrée by a known display name and emits change notifications.
+        /// </summary>
+        /// <param name="name">The entrée display name (see <see cref="AllEntreeNames"/>).</param>
         private void ReplaceEntreeByName(string name)
         {
             Entree newE = name switch
@@ -254,6 +368,10 @@ namespace SubHero.Data
             ReplaceEntree(newE);
         }
 
+        /// <summary>
+        /// Replaces the side by a known display name and emits change notifications.
+        /// </summary>
+        /// <param name="name">The side display name (see <see cref="AllSideNames"/>).</param>
         private void ReplaceSideByName(string name)
         {
             Side newS = name switch
@@ -266,6 +384,10 @@ namespace SubHero.Data
             ReplaceSide(newS);
         }
 
+        /// <summary>
+        /// Replaces the drink by a known display name and emits change notifications.
+        /// </summary>
+        /// <param name="name">The drink display name (see <see cref="AllDrinkNames"/>).</param>
         private void ReplaceDrinkByName(string name)
         {
             Drink newD = name switch
@@ -278,4 +400,3 @@ namespace SubHero.Data
         }
     }
 }
-

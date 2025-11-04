@@ -4,58 +4,90 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:data="clr-namespace:SubHero.Data;assembly=SubHero.Data"
-              xmlns:ev="clr-namespace:SubHero.Data.Enums;assembly=SubHero.Data"
              xmlns:controls="clr-namespace:SubHero.PointOfSale.Controls"
-             mc:Ignorable="d">
+             mc:Ignorable="d"
+             d:DesignHeight="420" d:DesignWidth="720">
 
-    <Grid Margin="12">
+    <UserControl.Resources>
+        <!-- uniform button for the row actions -->
+        <Style x:Key="RowAction" TargetType="Button">
+            <Setter Property="Width" Value="120"/>
+            <Setter Property="Height" Value="34"/>
+            <Setter Property="Margin" Value="8,0,0,0"/>
+        </Style>
+        <!-- big dropdowns -->
+        <Style x:Key="RowPicker" TargetType="ComboBox">
+            <Setter Property="Width" Value="260"/>
+            <Setter Property="Height" Value="34"/>
+        </Style>
+        <!-- labels -->
+        <Style x:Key="RowLabel" TargetType="TextBlock">
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="0,0,12,0"/>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Margin="16">
+        <!-- rows: header / change-title / three picker rows / spacer -->
         <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="24"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
+
+        <!-- columns: label / picker / edit -->
         <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="160"/>
+            <ColumnDefinition Width="300"/>
             <ColumnDefinition Width="Auto"/>
-            <ColumnDefinition Width="Auto"/>
-            <ColumnDefinition Width="Auto"/>
-            <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
 
-        <!-- Header -->
-        <!--<controls:ItemHeaderControl Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="4" Margin="0,0,0,8"/>-->
+        <!-- Header with Name, Description, Calories -->
+        <controls:ItemHeaderControl Grid.Row="0" Grid.ColumnSpan="3"/>
 
-        <!-- Current choices (NOTE: SandwichChoice/SideChoice/DrinkChoice) -->
-        <TextBlock Grid.Row="1" Grid.Column="0" Text="Entree choice:" FontWeight="Bold" Margin="0,0,12,0"/>
-        <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding SandwichChoice.Name}" Margin="0,0,24,0"/>
+        <!--<StackPanel Margin="0,12,0,0">
+            --><!-- your three ComboBoxes … -->
 
-        <TextBlock Grid.Row="1" Grid.Column="2" Text="Side choice:" FontWeight="Bold" Margin="0,0,12,0"/>
-        <TextBlock Grid.Row="1" Grid.Column="3" Text="{Binding SideChoice.Name}"/>
+            <!--<Button Content="Edit Entree"  Click="OnEditEntree"  Width="110" Margin="8,0"/>
+            <Button Content="Edit Side"    Click="OnEditSide"    Width="110" Margin="8,8,8,0"/>
+            <Button Content="Edit Drink"   Click="OnEditDrink"   Width="110" Margin="8,0,8,8"/>
+        </StackPanel>-->
 
-        <TextBlock Grid.Row="2" Grid.Column="0" Text="Drink choice:" FontWeight="Bold" Margin="0,8,12,0"/>
-        <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding DrinkChoice.Name}" Margin="0,8,24,0"/>
 
-        <!-- SandwichChoiceName / SideChoiceName / DrinkChoiceName -->
-        <!--<ComboBox Grid.Row="3" Grid.Column="0"
-              ItemsSource="{x:Static data:Combo.AllEntreeNames}"
-              SelectedItem="{Binding SandwichChoiceName, Mode=TwoWay}"
-              Width="220" Margin="0,8,12,0"/>
+        <!-- Section title -->
+        <TextBlock Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="3"
+                   Text="Change Entree/Side/Drink:"
+                   FontWeight="SemiBold" VerticalAlignment="Center"/>
 
-        <ComboBox Grid.Row="3" Grid.Column="1"
-              ItemsSource="{x:Static data:Combo.AllSideNames}"
-              SelectedItem="{Binding SideChoiceName, Mode=TwoWay}"
-              Width="220" Margin="0,8,24,0"/>
+        <!-- ENTREE row -->
+        <TextBlock Grid.Row="2" Grid.Column="0" Style="{StaticResource RowLabel}"
+                   Text="Entree choice:"/>
+        <ComboBox Grid.Row="2" Grid.Column="1" Style="{StaticResource RowPicker}"
+                  ItemsSource="{x:Static data:Combo.AllEntreeNames}"
+                  SelectedItem="{Binding SandwichChoiceName, Mode=TwoWay}"/>
+        <Button Grid.Row="2" Grid.Column="2" Style="{StaticResource RowAction}"
+                Content="Edit Entree" Click="OnEditEntree"/>
 
-        <ComboBox Grid.Row="3" Grid.Column="2"
-              ItemsSource="{x:Static data:Combo.AllDrinkNames}"
-              SelectedItem="{Binding DrinkChoiceName, Mode=TwoWay}"
-              Width="220" Margin="0,8,0,0"/>-->
+        <!-- SIDE row -->
+        <TextBlock Grid.Row="3" Grid.Column="0" Style="{StaticResource RowLabel}"
+                   Text="Side choice:"/>
+        <ComboBox Grid.Row="3" Grid.Column="1" Style="{StaticResource RowPicker}"
+                  ItemsSource="{x:Static data:Combo.AllSideNames}"
+                  SelectedItem="{Binding SideChoiceName, Mode=TwoWay}"/>
+        <Button Grid.Row="3" Grid.Column="2" Style="{StaticResource RowAction}"
+                Content="Edit Side" Click="OnEditSide"/>
 
-        <!-- Edit buttons -->
-        <StackPanel Grid.Row="3" Grid.Column="3" Orientation="Horizontal" HorizontalAlignment="Left" Margin="12,8,0,0">
-            <Button Content="Edit Entree" Click="OnEditEntree" Margin="0,0,8,0"/>
-            <Button Content="Edit Side"   Click="OnEditSide"   Margin="0,0,8,0"/>
-            <Button Content="Edit Drink"  Click="OnEditDrink"/>
-        </StackPanel>
+        <!-- DRINK row -->
+        <TextBlock Grid.Row="4" Grid.Column="0" Style="{StaticResource RowLabel}"
+                   Text="Drink choice:"/>
+        <ComboBox Grid.Row="4" Grid.Column="1" Style="{StaticResource RowPicker}"
+                  ItemsSource="{x:Static data:Combo.AllDrinkNames}"
+                  SelectedItem="{Binding DrinkChoiceName, Mode=TwoWay}"/>
+        <Button Grid.Row="4" Grid.Column="2" Style="{StaticResource RowAction}"
+                Content="Edit Drink" Click="OnEditDrink"/>
     </Grid>
 </UserControl>

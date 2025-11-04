@@ -1,46 +1,58 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
 using SubHero.Data;
-using SubHero.Data.Drinks;
 using SubHero.Data.Entrees;
-using SubHero.Data.Sides;
 
 namespace SubHero.PointOfSale.ItemScreens
 {
     /// <summary>
-    /// Interaction logic for <see cref="EntreeControl"/>.
+    /// User control for customizing an <see cref="Entree"/>.
+    /// Exposes an event to request upgrading the current entrée to a <see cref="Combo"/>.
     /// </summary>
     public partial class EntreeControl : UserControl
     {
+        /// <summary>
+        /// Raised when the user requests to make the current entrée into a <see cref="Combo"/>.
+        /// </summary>
+        /// <remarks>
+        /// The event argument carries a <see cref="Combo"/> built from the very same
+        /// entrée instance in <see cref="FrameworkElement.DataContext"/> so the host (e.g., <c>MainWindow</c>)
+        /// can swap the entrée out of the order and add the combo while preserving customizations.
+        /// </remarks>
         public event EventHandler<Combo>? ComboRequested;
 
-        public EntreeControl() { InitializeComponent(); }
+        /// <summary>
+        /// Initializes a new instance of the <see cref="EntreeControl"/> class.
+        /// </summary>
+        public EntreeControl()
+        {
+            InitializeComponent();
+        }
 
-        // EntreeControl.xaml.cs
+        /// <summary>
+        /// Handles the click on the “Make it a Combo” button.
+        /// Creates a <see cref="Combo"/> from the current entrée and raises <see cref="ComboRequested"/>.
+        /// </summary>
+        /// <param name="sender">The button that initiated the action.</param>
+        /// <param name="e">The routed event data.</param>
+        /// <remarks>
+        /// This method expects the control’s <see cref="FrameworkElement.DataContext"/> to be an
+        /// <see cref="Entree"/> instance. If the context is not an entrée, the request is ignored.
+        /// </remarks>
         private void MakeCombo_Click(object sender, RoutedEventArgs e)
         {
-            if (DataContext is SubHero.Data.Entrees.Entree entree)
+            if (DataContext is Entree currentEntree)
             {
-                var combo = new SubHero.Data.Combo(entree);  // keep the current entree customizations
-                (Application.Current.MainWindow as SubHero.PointOfSale.MainWindow)
-                    ?.ShowEditorFor(combo);
+                // IMPORTANT: pass the SAME entree instance so the host can replace it with a Combo.
+                var combo = new Combo(currentEntree);
+                ComboRequested?.Invoke(this, combo);
             }
         }
 
+        /// <summary>
+        /// Hides the “Make it a Combo” button (used when editing an entrée that is already part of a combo).
+        /// </summary>
         public void HideMakeComboButton() => MakeComboButton.Visibility = Visibility.Hidden;
     }
 }
-
-
