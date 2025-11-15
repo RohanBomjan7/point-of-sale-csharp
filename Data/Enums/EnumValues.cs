@@ -14,7 +14,7 @@ namespace SubHero.Data.Enums
         public static Array Sizes => Enum.GetValues(typeof(SizeType));
         public static Array Breads => Enum.GetValues(typeof(BreadType));
         public static Array SodaTypes => Enum.GetValues(typeof(FountainDrink.SodaType));
-        public static Array CookieTypes => Enum.GetValues(typeof(Cookies.CookieType));
+        public static Array CookieTypes => Enum.GetValues(typeof(CookieFlavor));
     }
 }
 

@@ -36,12 +36,23 @@ namespace SubHero.Data.Entrees
         /// </summary>
         public CustomSandwich() : base(BreadType.Wheat)
         {
-            foreach (IngredientType t in Enum.GetValues(typeof(IngredientType)))
+            // free defaults (included, Default = true)
+            SetIngredients(new[]
             {
-                // pick your defaults; below is an example
-                bool def = t is IngredientType.Lettuce or IngredientType.Tomato or IngredientType.RedOnion;
-                AddIngredient(t, def, def);
-            }
+                (IngredientType.Lettuce,    true),
+                (IngredientType.Tomato,     true),
+                (IngredientType.Cucumber,   true),
+                (IngredientType.RedOnion,   true),
+
+                // paid proteins / extras (Default = false, start off not included)
+                (IngredientType.Turkey,     false),
+                (IngredientType.Ham,        false),
+                (IngredientType.Bacon,      false),
+                (IngredientType.Avocado,    false),
+                (IngredientType.Mayo,       false),
+                (IngredientType.RanchDressing, false),
+                (IngredientType.KalamataOlives, false),
+            });
         }
 
 
@@ -63,8 +74,8 @@ namespace SubHero.Data.Entrees
         /// for all included ingredients. The total is then scaled based on size by
         /// the inherited <see cref="Entree.Price"/> property.
         /// </remarks>
-        protected override decimal MediumBasePrice =>
-            5.99m + Ingredients.Values.Where(i => i.Included).Sum(i => i.UnitCost);
+        protected override decimal MediumBasePrice => 5.99m;
+
 
         /// <summary>
         /// Ensures that the specified ingredient exists in the <see cref="Ingredients"/> dictionary.
@@ -111,6 +122,19 @@ namespace SubHero.Data.Entrees
                 _addOrder.Remove(type);
             }
         }
+
+        public int DebugCaloriesBreakdown()
+        {
+            int bread = BreadBaseCalories; // from Entree
+            int sumIngredients = 0;
+            foreach (var ing in Ingredients.Values)
+            {
+                if (ing.Included)
+                    sumIngredients += (int)ing.Calories;
+            }
+            return bread + sumIngredients; // pre-scale total
+        }
+
 
         /// <summary>
         /// Gets the preparation instructions for this custom sandwich.

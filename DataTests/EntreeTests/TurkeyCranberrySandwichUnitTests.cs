@@ -1,4 +1,6 @@
-﻿namespace SubHero.DataTests.EntreeTests
+﻿using System.ComponentModel;
+
+namespace SubHero.DataTests.EntreeTests
 {
     /// <summary>
     /// Unit tests for the <see cref="TurkeyCranberrySandwich"/> class,
@@ -50,6 +52,25 @@
         {
             var x = new TurkeyCranberrySandwich();
             Assert.Equal(x.Name, x.ToString());
+        }
+
+        [Fact]
+        public void ImplementsINotifyPropertyChanged()
+        {
+            var e = new TurkeyCranberrySandwich();
+            Assert.IsAssignableFrom<INotifyPropertyChanged>(e);
+        }
+
+        [Fact]
+        public void TogglingIngredientNotifies()
+        {
+            var e = new TurkeyCranberrySandwich();
+            // Find any ingredient then toggle
+            var ing = e.Ingredients.Values.First();
+
+            Assert.PropertyChanged(e, nameof(Entree.PreparationInformation), () => ing.Included = !ing.Included);
+            Assert.PropertyChanged(e, nameof(Entree.Price), () => ing.Included = !ing.Included);
+            Assert.PropertyChanged(e, nameof(Entree.Calories), () => ing.Included = !ing.Included);
         }
     }
 }

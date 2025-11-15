@@ -1,4 +1,6 @@
-﻿namespace SubHero.DataTests.SideTests
+﻿using SubHero.Data.Enums;
+
+namespace SubHero.DataTests.SideTests
 {
     /// <summary>
     /// Unit tests for the <see cref="Cookies"/> class,
@@ -53,10 +55,10 @@
         /// for the given cookie count and flavor.
         /// </returns>
         [Theory]
-        [InlineData(Cookies.CookieType.ChocolateChip, 2u, 3.00)]
-        [InlineData(Cookies.CookieType.ChocolateChip, 3u, 4.75)] // +$1.75 for the odd cookie
-        [InlineData(Cookies.CookieType.OatmealRaisin, 6u, 9.00)]
-        public void PriceMatchesPairsAndOdd(Cookies.CookieType flavor, uint count, decimal price)
+        [InlineData(Cookies.CookieFlavor.ChocolateChip, 2u, 3.00)]
+        [InlineData(Cookies.CookieFlavor.ChocolateChip, 3u, 4.75)] // +$1.75 for the odd cookie
+        [InlineData(Cookies.CookieFlavor.OatmealRaisin, 6u, 9.00)]
+        public void PriceMatchesPairsAndOdd(Cookies.CookieFlavor flavor, uint count, decimal price)
         {
             var x = new Cookies { Flavor = flavor, CookieCount = count };
             Assert.Equal(price, x.Price);
@@ -74,11 +76,11 @@
         /// per-cookie calories times the cookie count.
         /// </returns>
         [Theory]
-        [InlineData(Cookies.CookieType.ChocolateChip, 2u, 360u)]
-        [InlineData(Cookies.CookieType.OatmealRaisin, 3u, 450u)]
-        [InlineData(Cookies.CookieType.Sugar, 6u, 960u)]
-        [InlineData(Cookies.CookieType.PeanutButter, 5u, 950u)]
-        public void CaloriesArePerCookieTimesCount(Cookies.CookieType flavor, uint count, uint cals)
+        [InlineData(Cookies.CookieFlavor.ChocolateChip, 2u, 360u)]
+        [InlineData(Cookies.CookieFlavor.OatmealRaisin, 3u, 450u)]
+        [InlineData(Cookies.CookieFlavor.Sugar, 6u, 960u)]
+        [InlineData(Cookies.CookieFlavor.PeanutButter, 5u, 950u)]
+        public void CaloriesArePerCookieTimesCount(Cookies.CookieFlavor flavor, uint count, uint cals)
         {
             var x = new Cookies { Flavor = flavor, CookieCount = count };
             Assert.Equal(cals, x.Calories);
@@ -95,7 +97,7 @@
         [Fact]
         public void PrepTextShowsCountAndFlavor()
         {
-            var x = new Cookies { Flavor = Cookies.CookieType.OatmealRaisin, CookieCount = 3 };
+            var x = new Cookies { Flavor = Cookies.CookieFlavor.OatmealRaisin, CookieCount = 3 };
             Assert.Contains("3 Oatmeal Raisin Cookies", x.PreparationInformation.ToList());
         }
         /// <summary>

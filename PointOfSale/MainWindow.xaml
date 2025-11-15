@@ -103,6 +103,11 @@
                     Visibility="Collapsed"
                     Margin="8"/>
 
+        <itemScreens:LemonadeControl x:Name="LemonadeScreen"
+                             Grid.Row="0" Grid.Column="0"
+                             Grid.ColumnSpan="2"
+                             Visibility="Collapsed" Margin="8"/>
+
         <StackPanel Grid.Row="1" Grid.ColumnSpan="2"
                     Orientation="Horizontal"
                     HorizontalAlignment="Left">

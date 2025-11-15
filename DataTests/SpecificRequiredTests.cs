@@ -169,7 +169,7 @@
 
             var cookies = new Cookies
             {
-                Flavor = Cookies.CookieType.OatmealRaisin,
+                Flavor = Cookies.CookieFlavor.OatmealRaisin,
                 CookieCount = 3
             };
 

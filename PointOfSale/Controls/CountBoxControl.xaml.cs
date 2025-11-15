@@ -32,8 +32,13 @@ namespace SubHero.PointOfSale.Controls
         /// Supports two-way data binding by default.
         /// </summary>
         public static readonly DependencyProperty ValueProperty =
-            DependencyProperty.Register(nameof(Value), typeof(uint), typeof(CountBoxControl),
-                new FrameworkPropertyMetadata((uint)2, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault));
+            DependencyProperty.Register(
+                nameof(Value),
+                typeof(uint),
+                typeof(CountBoxControl),
+                new FrameworkPropertyMetadata(
+                    (uint)2,
+                    FrameworkPropertyMetadataOptions.BindsTwoWayByDefault));
 
         /// <summary>
         /// Gets or sets the current numeric value displayed by the control.

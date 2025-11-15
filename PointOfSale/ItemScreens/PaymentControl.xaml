@@ -2,9 +2,11 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:local="clr-namespace:SubHero.PointOfSale"
-             xmlns:itemScreens="clr-namespace:SubHero.PointOfSale.ItemScreens">
+             xmlns:itemScreens="clr-namespace:SubHero.PointOfSale"
+             xmlns:controls="clr-namespace:SubHero.PointOfSale"
+             xmlns:pos="clr-namespace:SubHero.PointOfSale"
+             xmlns:this="clr-namespace:SubHero.PointOfSale.ItemScreens">
 
-    <!-- 2 columns: left = payment form, right = live order summary -->
     <Grid Margin="16">
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="*" />
@@ -12,53 +14,43 @@
         </Grid.ColumnDefinitions>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"  />
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
-        <!-- Header -->
+        <!-- Heading -->
         <TextBlock Grid.Row="0" Grid.Column="0"
                    Text="Order Summary"
-                   FontSize="24" FontWeight="SemiBold" />
+                   FontSize="22" FontWeight="SemiBold" Margin="0,0,0,8"/>
 
-        <!-- LEFT: payment form -->
-        <StackPanel Grid.Row="1" Grid.Column="0" Margin="0,24,32,0" Width="420" >
-
-            <!-- Totals -->
-            <StackPanel>
-                <TextBlock Text="{Binding Subtotal, StringFormat={}{0:C}}" FontSize="16" />
-                <TextBlock Text="{Binding Tax,      StringFormat={}{0:C}}" FontSize="16" />
-                <TextBlock Text="{Binding Total,    StringFormat={}{0:C}}" FontSize="16" />
-            </StackPanel>
-
-            <!-- Paid -->
-            <StackPanel Orientation="Horizontal" Margin="0,24,0,0" VerticalAlignment="Center">
-                <TextBlock Text="Enter payment amount:" Margin="0,0,12,0" VerticalAlignment="Center"/>
-                <TextBox Width="120">
-                    <TextBox.Text>
-                        <!-- live update, show red border on exception -->
-                        <Binding Path="Paid" UpdateSourceTrigger="PropertyChanged" Mode="TwoWay"
-                                 ValidatesOnExceptions="True" NotifyOnValidationError="True"
-                                 StringFormat="{}{0:F2}"/>
-                    </TextBox.Text>
-                </TextBox>
-            </StackPanel>
-
-            <!-- Finalize -->
-            <Button Content="Finalize Payment and Print Receipt"
-                    Width="360" Height="36" Margin="0,24,0,0"
-                    IsEnabled="{Binding CanFinalize}"
-                    Click="Finalize_Click"/>
-
-            <!-- Change -->
-            <TextBlock Margin="0,16,0,0"
-                       Text="{Binding Change, StringFormat={}Change: {0:C}}"
-                       FontSize="16"/>
+        <!-- Subtotal/Tax/Total -->
+        <StackPanel Grid.Row="1" Grid.Column="0" Margin="0,0,0,8">
+            <TextBlock Text="{Binding Subtotal, StringFormat=Subtotal: {0:C}}"/>
+            <TextBlock Text="{Binding Tax,      StringFormat=Tax: {0:C}}"/>
+            <TextBlock Text="{Binding Total,    StringFormat=Total: {0:C}}"/>
         </StackPanel>
 
-        <!-- RIGHT: live order summary control bound to Order (not VM) -->
-        <local:OrderSummaryControl x:Name="Summary"
-                                   Grid.Row="0" Grid.Column="1" Grid.RowSpan="3"
-                                   Margin="8"/>
+        <!-- Paid input + validation + Change -->
+        <StackPanel Grid.Row="2" Grid.Column="0" VerticalAlignment="Top">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock VerticalAlignment="Center" Text="Enter payment amount:"/>
+                <TextBox Width="140" Margin="0,8,0,0"
+                    Text="{Binding Paid,
+                        Mode=TwoWay,
+                        UpdateSourceTrigger=LostFocus,
+                        ValidatesOnExceptions=True,
+                        NotifyOnValidationError=True}" />
+
+            </StackPanel>
+
+            <Button Content="Finalize Payment and Print Receipt"
+                IsEnabled="{Binding CanFinalize}"
+                Click="Finalize_Click"
+                Width="360" Height="36" Margin="0,8,0,0"/>
+
+
+            <TextBlock Text="{Binding Change, StringFormat=Change: {0:C}}"/>
+        </StackPanel>
     </Grid>
 </UserControl>

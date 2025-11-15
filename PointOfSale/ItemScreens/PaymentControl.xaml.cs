@@ -16,7 +16,7 @@ namespace SubHero.PointOfSale.ItemScreens
         /// The current order associated with this payment screen.
         /// Assigned in <see cref="Bind(Order)"/>.
         /// </summary>
-        private Order _order = null!;
+        private Order? _order;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="PaymentControl"/> class.
@@ -41,8 +41,10 @@ namespace SubHero.PointOfSale.ItemScreens
             DataContext = new PaymentViewModel(order);
 
             // RIGHT: keep the live order summary bound to the Order (not the VM)
-            Summary.Bind(order);
+            //Summary.Bind(order);
         }
+
+        public event EventHandler? PaymentCompleted;
 
         /// <summary>
         /// Finalizes the payment: writes the receipt, informs the user, and starts a new order.
@@ -64,10 +66,9 @@ namespace SubHero.PointOfSale.ItemScreens
                 "Receipt printed to receipts.txt.\nClick OK to start a new order.",
                 "Payment Complete", MessageBoxButton.OK, MessageBoxImage.Information);
 
-            if (Window.GetWindow(this) is MainWindow mw)
-            {
-                mw.StartNewOrderAfterPayment();
-            }
+            (Window.GetWindow(this) as MainWindow)?.StartNewOrderAfterPayment();
+
+            PaymentCompleted?.Invoke(this, EventArgs.Empty);
         }
     }
 }

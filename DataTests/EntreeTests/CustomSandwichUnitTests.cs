@@ -50,5 +50,24 @@
             var x = new CustomSandwich();
             Assert.Equal(x.Name, x.ToString());
         }
+
+        [Fact]
+        public void Debug_CustomLargeHoagie_TurkeyHamBaconRanchOlives()
+        {
+            var c = new CustomSandwich();
+            c.Bread = BreadType.Hoagie;
+            c.Size = SizeType.Large;
+
+            // turn ON whatever that required test turns on:
+            c.AddIngredient(IngredientType.Turkey, true);
+            c.AddIngredient(IngredientType.Ham, true);
+            c.AddIngredient(IngredientType.Bacon, true);
+            c.AddIngredient(IngredientType.RanchDressing, true);
+            c.AddIngredient(IngredientType.KalamataOlives, true);
+
+            var beforeSize = c.DebugTotalCaloriesBeforeSize();
+            var afterSize = c.Calories;
+        }
+
     }
 }

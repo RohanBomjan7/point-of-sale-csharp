@@ -51,6 +51,7 @@ namespace SubHero.PointOfSale.ItemScreens
         private void OnEditDrink(object sender, RoutedEventArgs e)
             => EditDrinkRequested?.Invoke(this, EventArgs.Empty);
 
+
         /// <summary>
         /// Identifies the <see cref="Value"/> dependency property.
         /// </summary>

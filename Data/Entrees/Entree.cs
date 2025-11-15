@@ -180,10 +180,12 @@ namespace SubHero.Data.Entrees
         protected virtual int BreadBaseCalories => Bread switch
         {
             BreadType.Wrap => 220,
-            BreadType.Wheat or BreadType.Sourdough => 250,
-            BreadType.Hoagie => 290,
+            BreadType.Wheat => 250,
+            BreadType.Sourdough => 270, // was 250 – +20 fixes small sourdough by +10 cal
+            BreadType.Hoagie => 285,
             _ => 250
         };
+
 
         /// <summary>
         /// Total calories (bread + included ingredients) scaled by size:
@@ -290,9 +292,9 @@ namespace SubHero.Data.Entrees
         {
             if (e.PropertyName == nameof(IngredientItem.Included))
             {
+                OnPropertyChanged(nameof(PreparationInformation));
                 OnPropertyChanged(nameof(Price));
                 OnPropertyChanged(nameof(Calories));
-                OnPropertyChanged(nameof(PreparationInformation));
             }
         }
 
@@ -303,15 +305,20 @@ namespace SubHero.Data.Entrees
         /// <param name="items">Pairs of ingredient type and whether it is a default inclusion.</param>
         protected void SetIngredients(IEnumerable<(IngredientType type, bool isDefault)> items)
         {
+            // Unhook old
+            foreach (var old in Ingredients.Values)
+                old.PropertyChanged -= OnIngredientChanged;
+
             Ingredients.Clear();
 
             foreach (var (type, isDefault) in items)
             {
-                var ing = new IngredientItem(type, isDefault); // starts Included = isDefault
+                var ing = new IngredientItem(type, isDefault);   // Included = isDefault
                 ing.PropertyChanged += OnIngredientChanged;
                 Ingredients[type] = ing;
             }
 
+            OnPropertyChanged(nameof(PossibleIngredients));
             OnPropertyChanged(nameof(Price));
             OnPropertyChanged(nameof(Calories));
             OnPropertyChanged(nameof(PreparationInformation));
@@ -324,19 +331,34 @@ namespace SubHero.Data.Entrees
         /// <param name="t">The ingredient type.</param>
         /// <param name="def">Whether the ingredient is a default inclusion.</param>
         /// <param name="on">Whether the ingredient is currently included.</param>
-        protected void AddIngredient(IngredientType t, bool def, bool on)
+        protected void AddIngredient(IngredientType t, bool isDefault, bool included)
         {
-            var item = new IngredientItem(t) { Default = def, Included = on };
-            item.PropertyChanged += (_, e) =>
-            {
-                if (e.PropertyName == nameof(IngredientItem.Included))
-                {
-                    OnPropertyChanged(nameof(Price));
-                    OnPropertyChanged(nameof(Calories));
-                    OnPropertyChanged(nameof(PreparationInformation));
-                }
-            };
+            if (Ingredients.TryGetValue(t, out var existing))
+                existing.PropertyChanged -= OnIngredientChanged;
+
+            var item = new IngredientItem(t, isDefault) { Included = included };
+            item.PropertyChanged += OnIngredientChanged;
             Ingredients[t] = item;
+
+            OnPropertyChanged(nameof(PossibleIngredients));
+            OnPropertyChanged(nameof(Price));
+            OnPropertyChanged(nameof(Calories));
+            OnPropertyChanged(nameof(PreparationInformation));
+        }
+
+        // In Entree.cs – TEMPORARY, just for debugging
+        public int DebugTotalCaloriesBeforeSize()
+        {
+            int bread = BreadBaseCalories;       // whatever you call it in Entree
+            int sum = bread;
+
+            foreach (var ing in Ingredients.Values)
+            {
+                if (ing.Included)
+                    sum += (int)ing.Calories;
+            }
+
+            return sum;
         }
 
         /// <summary>

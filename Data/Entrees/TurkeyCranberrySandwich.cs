@@ -20,14 +20,16 @@ namespace SubHero.Data.Entrees
         /// </summary>
         public TurkeyCranberrySandwich() : base(BreadType.Wheat)
         {
-            // Default-included ingredients
-            Add(IngredientType.Turkey, def: true, on: true);
-            Add(IngredientType.CranberrySauce, def: true, on: true);
-            Add(IngredientType.CreamCheese, def: true, on: true);
-            Add(IngredientType.RedOnion, def: true, on: true);
-
-            // Optional (not included by default)
-            Add(IngredientType.ProvoloneCheese, def: false, on: false);
+            SetIngredients(new[]
+            {
+                (IngredientType.CranberrySauce, true),
+                (IngredientType.CreamCheese,    true),
+                (IngredientType.ProvoloneCheese,false), // optional extra, not default
+                (IngredientType.RedOnion,       true),
+                (IngredientType.Turkey,         true),
+                (IngredientType.Bacon,          false),
+                (IngredientType.Avocado,        false),
+            });
         }
         /// <summary>
         /// pa
@@ -62,7 +64,7 @@ namespace SubHero.Data.Entrees
                 bool cream = Ingredients[IngredientType.CreamCheese].Included;
                 bool prov = Ingredients[IngredientType.ProvoloneCheese].Included;
 
-                if (cream && prov) m += 1.00m;
+                if (cream && prov) m += 0.50m;
 
                 return m;
             }

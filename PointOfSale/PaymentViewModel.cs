@@ -63,8 +63,7 @@ namespace SubHero.PointOfSale
             get => _paid;
             set
             {
-                if (value < Total)
-                    throw new ArgumentException("Amount paid cannot be less than total.");
+                if (value < Total)throw new ArgumentException("Amount paid cannot be less than total.");
                 if (_paid == value) return;
 
                 _paid = value;
@@ -94,8 +93,11 @@ namespace SubHero.PointOfSale
         /// </remarks>
         public PaymentViewModel(Order order)
         {
-            _order = order;
-            _paid = Total; // default to exact total
+            _order = order ?? throw new ArgumentNullException(nameof(order));
+            _paid = Total; // start equal to total
+            OnPropertyChanged(nameof(Paid));
+            OnPropertyChanged(nameof(Change));
+            OnPropertyChanged(nameof(CanFinalize));
         }
 
         /// <summary>
@@ -111,7 +113,7 @@ namespace SubHero.PointOfSale
                 sb.AppendLine($"Date: {DateTime.Now}");
                 sb.AppendLine();
 
-                foreach (var m in _order)
+                foreach (var m in _order.Items)
                 {
                     sb.AppendLine($"{m.Name}\t{m.Price:C}");
                     foreach (var s in m.PreparationInformation)

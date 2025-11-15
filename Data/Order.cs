@@ -1,9 +1,11 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Threading;
+using System.Linq;
 
 namespace SubHero.Data
 {
@@ -20,10 +22,10 @@ namespace SubHero.Data
         /// <summary>
         /// Imenu
         /// </summary>
-        private readonly List<IMenuItem> _items = new();
+        //private readonly List<IMenuItem> _items = new();
 
         /// <summary>Unique order number (set once in constructor).</summary>
-        public int Number { get; }
+        public uint Number { get; }
 
         /// <summary>When the order was started (set once in constructor).</summary>
         public DateTime PlacedAt { get; }
@@ -32,6 +34,10 @@ namespace SubHero.Data
         /// </summary>
 
         private decimal _taxRate = 0.0915m;
+
+        // inside Order
+        private readonly System.Collections.Generic.List<IMenuItem> _items = new();
+        public System.Collections.Generic.IReadOnlyList<IMenuItem> Items => _items;
 
         /// <summary>Sales tax rate (default 9.15%).</summary>
         public decimal TaxRate
@@ -77,7 +83,7 @@ namespace SubHero.Data
         public Order() : this(null) { }
         public Order(int? number)
         {
-            Number = number ?? Interlocked.Increment(ref _lastNumber);
+            Number = (uint)(number ?? Interlocked.Increment(ref _lastNumber));
             PlacedAt = DateTime.Now;
         }
         /// <summary>
