@@ -47,8 +47,14 @@ namespace SubHero.Data.Ingredients
         public bool Included
         {
             get => _included;
-            set { if (_included != value) { _included = value; OnPropertyChanged(); } }
+            set
+            {
+                if (_included == value) return;
+                _included = value;
+                OnPropertyChanged();   // nameof(Included)
+            }
         }
+
 
         /// <summary>
         /// True if this ingredient is part of the item's default recipe.
@@ -85,23 +91,25 @@ namespace SubHero.Data.Ingredients
 
         private static uint CaloriesFor(IngredientType t) => t switch
         {
-            // 80-calorie group
-            IngredientType.Turkey or IngredientType.Ham or IngredientType.CheddarCheese
-                or IngredientType.SwissCheese or IngredientType.ProvoloneCheese => 80u,
+            // 80-calorie group (meats/cheeses)
+            IngredientType.Bacon or IngredientType.Turkey or IngredientType.Ham
+                or IngredientType.CheddarCheese or IngredientType.SwissCheese
+                or IngredientType.ProvoloneCheese => 80u,
 
-            // 100-calorie group
-            IngredientType.Bacon or IngredientType.Avocado or IngredientType.Mayo
-                or IngredientType.ChipotleMayo => 100u,
+            // 100-calorie group (premium add-ons)
+            IngredientType.Avocado
+                or IngredientType.Mayo or IngredientType.ChipotleMayo => 100u,
 
-            // 5-calorie group
-            IngredientType.Lettuce or IngredientType.RedOnion or IngredientType.Cucumber
-                or IngredientType.Sprouts => 5u,
+            // 5-calorie group (light veggies)
+            IngredientType.Lettuce or IngredientType.RedOnion
+                or IngredientType.Cucumber or IngredientType.Sprouts => 5u,
 
-            // 10-calorie group
+            // 10-calorie group (medium veggies)
             IngredientType.Tomato => 10u,
 
-            // 120-calorie group
-            IngredientType.CranberrySauce or IngredientType.Salami or IngredientType.Hummus => 120u,
+            // 120-calorie group (heavy spreads)
+            IngredientType.CranberrySauce or IngredientType.Salami
+                or IngredientType.Hummus => 120u,
 
             // 150-calorie group
             IngredientType.CreamCheese => 150u,
@@ -121,20 +129,30 @@ namespace SubHero.Data.Ingredients
             _ => 0u
         };
 
+
         private static decimal UnitCostFor(IngredientType t) => t switch
         {
-            // $1.00 group
-            IngredientType.Turkey or IngredientType.Ham or IngredientType.Bacon
-                or IngredientType.Salami or IngredientType.Pepperoni or IngredientType.Avocado
-                or IngredientType.CheddarCheese or IngredientType.SwissCheese
-                or IngredientType.ProvoloneCheese or IngredientType.CranberrySauce
-                or IngredientType.CreamCheese or IngredientType.Hummus => 1.00m,
+            // $0.50 cheeses
+            IngredientType.CheddarCheese
+                or IngredientType.SwissCheese
+                or IngredientType.ProvoloneCheese
+                => 0.50m,
 
-            // $0.50 group
-            IngredientType.RoastedRedPeppers or IngredientType.KalamataOlives => 0.50m,
+            // $1.00 meats / big extras
+            IngredientType.Turkey
+                or IngredientType.Ham
+                or IngredientType.Bacon
+                or IngredientType.Avocado
+                => 1.00m,
 
-            // $0.00 group
+            // $0.25 “small” extras
+            IngredientType.RanchDressing
+                or IngredientType.KalamataOlives
+                => 0.25m,
+
+            // everything else is free
             _ => 0.00m
         };
+
     }
 }

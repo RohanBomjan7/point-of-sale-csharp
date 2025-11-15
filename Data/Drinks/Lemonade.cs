@@ -1,6 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading.Tasks;
 using SubHero.Data.Enums;
@@ -8,49 +10,85 @@ using SubHero.Data.Enums;
 namespace SubHero.Data.Drinks
 {
     /// <summary>
-    /// Represents a freshly squeezed lemonade menu item,
-    /// available in classic or strawberry flavor.
-    /// Inherits common drink behavior from <see cref="Drink"/>.
+    /// Freshly squeezed lemonade, classic or strawberry.
     /// </summary>
-    public sealed class Lemonade : Drink
+    public sealed class Lemonade : Drink, INotifyPropertyChanged
     {
-        /// <summary>
-        /// Creates a new Lemonade with size Medium and ice included by default.
-        /// </summary>
-        public Lemonade()
+        public event PropertyChangedEventHandler? PropertyChanged;
+        private void OnPC([CallerMemberName] string? n = null)
+            => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(n));
+
+        // Keep a private enum internally, but drive it from a bool in the UI.
+        public enum LemonadeFlavor { Classic, Strawberry }
+
+        private SizeType _size = SizeType.Medium;
+        public SizeType Size
         {
-            Size = SizeType.Medium;
-            Ice = true;
-            Strawberry = false; // classic by default
+            get => _size;
+            set
+            {
+                if (_size == value) return;
+                _size = value;
+                OnPC();                         // Size
+                OnPC(nameof(Price));
+                OnPC(nameof(Calories));
+                OnPC(nameof(PreparationInformation));
+            }
         }
 
-        /// <summary>The display name.</summary>
-        public override string Name => "Lemonade";
+        private bool _ice = true;
+        public bool Ice
+        {
+            get => _ice;
+            set
+            {
+                if (_ice == value) return;
+                _ice = value;
+                OnPC();                         // Ice
+                OnPC(nameof(PreparationInformation));
+            }
+        }
 
-        /// <summary>A short description.</summary>
+        private LemonadeFlavor _flavor = LemonadeFlavor.Classic;
+        /// <summary>Internal flavor (kept to preserve model clarity).</summary>
+        public LemonadeFlavor Flavor
+        {
+            get => _flavor;
+            set
+            {
+                if (_flavor == value) return;
+                _flavor = value;
+                OnPC();                         // Flavor
+                OnPC(nameof(Strawberry));
+                OnPC(nameof(PreparationInformation));
+            }
+        }
+
+        /// <summary>
+        /// Checkbox-friendly flag for UI. True => Strawberry, False => Classic.
+        /// </summary>
+        public bool Strawberry
+        {
+            get => _flavor == LemonadeFlavor.Strawberry;
+            set
+            {
+                var newFlavor = value ? LemonadeFlavor.Strawberry : LemonadeFlavor.Classic;
+                if (_flavor == newFlavor) return;
+                _flavor = newFlavor;
+                OnPC();                         // Strawberry
+                OnPC(nameof(Flavor));
+                OnPC(nameof(PreparationInformation));
+            }
+        }
+
+        public override string Name => "Lemonade";
         public override string Description => "Freshly squeezed lemonade in classic or strawberry flavors";
 
-        /// <summary>
-        /// Whether the lemonade is strawberry flavored.
-        /// Defaults to <c>false</c> (classic).
-        /// </summary>
-        public bool Strawberry { get; set; }
-
-        /// <summary>
-        /// Whether the drink includes ice.
-        /// Defaults to <c>true</c>.
-        /// </summary>
-        public bool Ice { get; set; }
-
-        /// <summary>
-        /// Price with size scaling.
-        /// Medium base price: $3.00 (classic), $3.50 (strawberry).
-        /// Small = −$0.25, Medium = base, Large = +$0.50.
-        /// </summary>
         public override decimal Price
         {
             get
             {
+                // Medium base price: 3.00 classic, 3.50 strawberry
                 decimal medium = Strawberry ? 3.50m : 3.00m;
                 return Size switch
                 {
@@ -62,14 +100,11 @@ namespace SubHero.Data.Drinks
             }
         }
 
-        /// <summary>
-        /// Calories scaled by ounces (Small=16, Medium=20, Large=32).
-        /// Medium baseline: 160 (classic), 200 (strawberry).
-        /// </summary>
         public override uint Calories
         {
             get
             {
+                // Medium baseline: 160 classic, 200 strawberry.
                 int medium = Strawberry ? 200 : 160;
                 double factor = Size switch
                 {
@@ -83,20 +118,26 @@ namespace SubHero.Data.Drinks
         }
 
         /// <summary>
-        /// Preparation info includes size, "Add Strawberry" if flavored,
-        /// and "Hold Ice" if excluded.
+        /// Preparation info includes size, "Hold Ice" if excluded,
+        /// and "Add Strawberry" if flavored.
         /// </summary>
         public override IEnumerable<string> PreparationInformation
         {
             get
             {
-                var info = new List<string> { Size.ToString() };
-                if (Strawberry) info.Add("Add Strawberry");
-                if (!Ice) info.Add("Hold Ice");
-                return info;
+                // Always include size
+                yield return Size.ToString();
+
+                if (!Ice)
+                    yield return "Hold Ice";
+
+                if (Strawberry)
+                    yield return "Add Strawberry";
             }
         }
+
+
+        // Helpers for bindings (if you use them)
+        public Array SizeOptions => Enum.GetValues(typeof(SizeType));
     }
 }
-
-

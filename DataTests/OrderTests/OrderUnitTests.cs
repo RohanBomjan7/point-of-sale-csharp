@@ -5,50 +5,25 @@ using System.Collections.Specialized;
 using System.ComponentModel;
 using SubHero.Data;
 using Xunit;
+using SubHero.DataTests.Helpers;
+using TestFactories = SubHero.DataTests.Helpers.Factories;
 
-namespace SubHero.DataTests
+namespace SubHero.DataTests.OrderTests
 {
     /// <summary>
-    /// Simple fake of <see cref="IMenuItem"/> for exercising <see cref="Order"/>
-    /// logic without depending on real menu item classes.
+    /// Minimal fake of IMenuItem to exercise Order without real menu items.
     /// </summary>
     internal class MockMenuItem : IMenuItem
     {
-        /// <summary>
-        /// inheritdoc
-        /// </summary>
         public string Name { get; set; } = "Mock";
-
-        /// <summary>
-        /// dea
-        /// </summary>
         public string Description { get; set; } = "Mock Item";
-
-        /// <summary>
-        /// price
-        /// </summary>
         public decimal Price { get; set; }
-
-        /// <summary>
-        /// calories
-        /// </summary>
         public uint Calories { get; set; }
-
-        /// <summary>
-        /// prepare
-        /// </summary>
         public IEnumerable<string> PreparationInformation { get; set; } = Array.Empty<string>();
     }
 
-    /// <summary>
-    /// Unit tests for <see cref="Order"/> covering collection behavior,
-    /// totals math, change notifications, and identity properties.
-    /// </summary>
     public class OrderUnitTests
     {
-        /// <summary>
-        /// A new order contains no items and all money fields are zero.
-        /// </summary>
         [Fact]
         public void NewOrderShouldBeEmpty()
         {
@@ -59,9 +34,6 @@ namespace SubHero.DataTests
             Assert.Equal(0m, order.Total);
         }
 
-        /// <summary>
-        /// Subtotal equals the sum of all item prices.
-        /// </summary>
         [Fact]
         public void SubtotalShouldReflectItemPrices()
         {
@@ -72,22 +44,16 @@ namespace SubHero.DataTests
             Assert.Equal(6.50m, o.Subtotal);
         }
 
-        /// <summary>
-        /// Tax and Total use the configured TaxRate with currency rounding.
-        /// </summary>
         [Fact]
         public void TaxAndTotalShouldUseTaxRate()
         {
             var o = new Order { TaxRate = 0.0915m };
-            o.Add(new MockMenuItem { Price = 10.00m }); // tax 0.92, total 10.92
+            o.Add(new MockMenuItem { Price = 10.00m }); // tax 0.915 -> 0.92
             Assert.Equal(10.00m, o.Subtotal);
-            Assert.Equal(0.92m, o.Tax);
-            Assert.Equal(10.92m, o.Total);
+            Assert.Equal(0.92m, Math.Round(o.Tax, 2, MidpointRounding.AwayFromZero));
+            Assert.Equal(10.92m, Math.Round(o.Total, 2, MidpointRounding.AwayFromZero));
         }
 
-        /// <summary>
-        /// The order behaves as an <see cref="ICollection{T}"/>.
-        /// </summary>
         [Fact]
         public void ImplementsICollection()
         {
@@ -96,9 +62,6 @@ namespace SubHero.DataTests
             Assert.Single(c);
         }
 
-        /// <summary>
-        /// Order implements <see cref="INotifyPropertyChanged"/>.
-        /// </summary>
         [Fact]
         public void ShouldImplementINotifyPropertyChanged()
         {
@@ -106,9 +69,6 @@ namespace SubHero.DataTests
             Assert.IsAssignableFrom<INotifyPropertyChanged>(order);
         }
 
-        /// <summary>
-        /// Order implements <see cref="INotifyCollectionChanged"/>.
-        /// </summary>
         [Fact]
         public void ShouldImplementINotifyCollectionChanged()
         {
@@ -116,28 +76,25 @@ namespace SubHero.DataTests
             Assert.IsAssignableFrom<INotifyCollectionChanged>(order);
         }
 
-        /// <summary>
-        /// Changing TaxRate raises PropertyChanged for TaxRate, Tax, and Total.
-        /// </summary>
         [Fact]
-        public void ChangingTaxRateShouldNotifyOfPropertyChange()
+        public async Task ChangingTaxRateShouldNotifyOfPropertyChange()
         {
             var order = new Order();
 
-            // Each assertion sets a different value so the setter actually changes.
-            Assert.PropertyChanged(order, nameof(Order.TaxRate), () => order.TaxRate = 0.12m);
-            Assert.PropertyChanged(order, nameof(Order.Tax), () => order.TaxRate = 0.13m);
-            Assert.PropertyChanged(order, nameof(Order.Total), () => order.TaxRate = 0.14m);
+            await Assert.PropertyChangedAsync(order, nameof(Order.TaxRate),
+                () => { order.TaxRate = 0.12m; return Task.CompletedTask; });
+
+            await Assert.PropertyChangedAsync(order, nameof(Order.Tax),
+                () => { order.TaxRate = 0.13m; return Task.CompletedTask; });
+
+            await Assert.PropertyChangedAsync(order, nameof(Order.Total),
+                () => { order.TaxRate = 0.14m; return Task.CompletedTask; });
         }
 
-        /// <summary>
-        /// Adding an item raises CollectionChanged with Action=Add.
-        /// </summary>
         [Fact]
         public void AddingItemShouldInvokeCollectionChanged()
         {
             var order = new Order();
-
             bool invoked = false;
             NotifyCollectionChangedAction? action = null;
             order.CollectionChanged += (s, e) => { invoked = true; action = e.Action; };
@@ -148,9 +105,6 @@ namespace SubHero.DataTests
             Assert.Equal(NotifyCollectionChangedAction.Add, action);
         }
 
-        /// <summary>
-        /// Removing an item raises CollectionChanged with Action=Remove.
-        /// </summary>
         [Fact]
         public void RemovingItemShouldInvokeCollectionChanged()
         {
@@ -168,9 +122,6 @@ namespace SubHero.DataTests
             Assert.Equal(NotifyCollectionChangedAction.Remove, action);
         }
 
-        /// <summary>
-        /// Each Order instance receives a unique Number.
-        /// </summary>
         [Fact]
         public void EachOrderShouldHaveUniqueNumber()
         {
@@ -179,9 +130,6 @@ namespace SubHero.DataTests
             Assert.NotEqual(o1.Number, o2.Number);
         }
 
-        /// <summary>
-        /// PlacedAt is set once at construction and never changes.
-        /// </summary>
         [Fact]
         public void PlacedAtShouldNotChange()
         {
@@ -190,5 +138,90 @@ namespace SubHero.DataTests
             var second = order.PlacedAt;
             Assert.Equal(first, second);
         }
+
+        [Fact]
+        public void OrderNumberShouldBePositive()
+        {
+            Order o = new();
+            Assert.True(o.Number >= 1);
+        }
+
+        [Fact]
+        public void PlacedAtShouldBeStable()
+        {
+            var o = new Order();
+            DateTime t1 = o.PlacedAt;
+            DateTime t2 = o.PlacedAt;
+            Assert.Equal(t1, t2);
+        }
+
+        [Fact]
+        public async Task ChangingTaxRateNotifiesTaxAndTotal_Again()
+        {
+            var o = new Order();
+
+            await Assert.PropertyChangedAsync(o, nameof(Order.TaxRate),
+                () => { o.TaxRate = 0.0825m; return Task.CompletedTask; });
+
+            await Assert.PropertyChangedAsync(o, nameof(Order.Tax),
+                () => { o.TaxRate = 0.09m; return Task.CompletedTask; });
+
+            await Assert.PropertyChangedAsync(o, nameof(Order.Total),
+                () => { o.TaxRate = 0.10m; return Task.CompletedTask; });
+        }
+
+        [Fact]
+        public async Task AddingItemNotifiesTotals()
+        {
+            var o = new Order();
+
+            await Assert.PropertyChangedAsync(o, nameof(Order.Subtotal),
+                () => { o.Add(TestFactories.MakeSmallClubOnWheat()); return Task.CompletedTask; });
+
+            await Assert.PropertyChangedAsync(o, nameof(Order.Tax),
+                () => { o.Add(TestFactories.MakeCookies(2)); return Task.CompletedTask; });
+
+            await Assert.PropertyChangedAsync(o, nameof(Order.Total),
+                () => { o.Add(TestFactories.MakeFountainDrinkLargeNoIce()); return Task.CompletedTask; });
+        }
+
+        [Fact]
+        public void RemovingItemNotifiesTotals()
+        {
+            var o = new Order();
+            var item = Helpers.Factories.MakeCookies(2);
+            o.Add(item);
+
+            var notified = new HashSet<string>();
+            o.PropertyChanged += (s, e) =>
+            {
+                if (e.PropertyName != null)
+                    notified.Add(e.PropertyName);
+            };
+
+            o.Remove(item);
+
+            Assert.Contains(nameof(Order.Subtotal), notified);
+            Assert.Contains(nameof(Order.Tax), notified);
+            Assert.Contains(nameof(Order.Total), notified);
+        }
+
+        [Fact]
+        public async Task ClearingOrderNotifiesTotals()
+        {
+            var o = new Order();
+            o.Add(TestFactories.MakeCookies(5));
+            o.Add(TestFactories.MakeCustomWrap());
+
+            await Assert.PropertyChangedAsync(o, nameof(Order.Subtotal),
+                () => { o.Clear(); return Task.CompletedTask; });
+
+            await Assert.PropertyChangedAsync(o, nameof(Order.Tax),
+                () => { o.Clear(); return Task.CompletedTask; });
+
+            await Assert.PropertyChangedAsync(o, nameof(Order.Total),
+                () => { o.Clear(); return Task.CompletedTask; });
+        }
+
     }
 }

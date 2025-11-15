@@ -11,6 +11,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Docs", "Docs", "{02EA681E-C
 	ProjectSection(SolutionItems) = preProject
 		Final UML Visio-ms4.pdf = Final UML Visio-ms4.pdf
 		SubHero.PointOfSale - Milestone 5.pdf = SubHero.PointOfSale - Milestone 5.pdf
+		UML Data updated Mls9.pdf = UML Data updated Mls9.pdf
 	EndProjectSection
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PointOfSale", "PointOfSale\PointOfSale.csproj", "{DA4B12ED-169A-4ABD-B730-4AFB2A7468EF}"

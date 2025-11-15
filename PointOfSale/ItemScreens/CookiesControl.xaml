@@ -25,8 +25,8 @@
                       SelectedItem="{Binding Flavor, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
 
             <!-- Bind to your count property -->
-            <!--<controls:CountBoxControl
-                Value="{Binding CookieCount, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />-->
+            <controls:CountBoxControl
+                Value="{Binding CookieCount, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
 
             <TextBlock Margin="0,12,0,0" Text="{Binding Price, StringFormat=Price: {0:C}}"/>
             <TextBlock Text="{Binding Calories, StringFormat=Calories: {0}}"/>

@@ -1,9 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.ComponentModel;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using SubHero.Data.Enums;
 using SubHero.Data.Ingredients;
 
@@ -33,10 +30,21 @@ namespace SubHero.Data.Sides
         public override string Description => "Garden salad with lots of veggies";
 
         /// <summary>
-        /// Base = $4.99; +$1.00 if avocado is included.
+        /// Base price is $4.99, plus $1.00 when avocado is included.
         /// </summary>
-        public override decimal Price =>
-            4.99m + (Ingredients.TryGetValue(IngredientType.Avocado, out var avo) && avo.Included ? 1.00m : 0m);
+        public override decimal Price
+        {
+            get
+            {
+                decimal basePrice = 4.99m;
+
+                // Avocado is a paid add-on
+                if (Ingredients.TryGetValue(IngredientType.Avocado, out var avo) && avo.Included)
+                    basePrice += 1.00m;
+
+                return basePrice;
+            }
+        }
 
         /// <summary>
         /// Total calories:
@@ -118,23 +126,30 @@ namespace SubHero.Data.Sides
             Add(IngredientType.Avocado, def: false, on: false);
         }
 
-        /// <summary>
-        /// Convenience toggles (optional; handy for simple bindings or tests).
-        /// </summary>
+        // --- Convenience toggles for tests/bindings ---
+
         public bool Tomato
         {
             get => Ingredients[IngredientType.Tomato].Included;
             set => Ingredients[IngredientType.Tomato].Included = value;
         }
+
         public bool RedOnion
         {
             get => Ingredients[IngredientType.RedOnion].Included;
             set => Ingredients[IngredientType.RedOnion].Included = value;
         }
+
         public bool Avocado
         {
             get => Ingredients[IngredientType.Avocado].Included;
             set => Ingredients[IngredientType.Avocado].Included = value;
+        }
+
+        public bool FetaCheese
+        {
+            get => Ingredients[IngredientType.FetaCheese].Included;
+            set => Ingredients[IngredientType.FetaCheese].Included = value;
         }
 
         // ---------- helpers ----------

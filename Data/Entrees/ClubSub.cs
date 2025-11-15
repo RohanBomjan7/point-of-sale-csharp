@@ -81,11 +81,11 @@ namespace SubHero.Data.Entrees
         {
             get
             {
-                decimal m = 8.99m;
+                decimal m = 8.49m;
 
                 bool cheddar = Ingredients[IngredientType.CheddarCheese].Included;
                 bool swiss = Ingredients[IngredientType.SwissCheese].Included;
-                if (cheddar && swiss) m += 1.00m;
+                if (cheddar && swiss) m += 0.50m;
 
                 if (Ingredients[IngredientType.Avocado].Included) m += 0.50m;
 

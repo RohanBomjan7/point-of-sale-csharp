@@ -65,15 +65,7 @@ namespace SubHero.Data.Entrees
         /// Size scaling (Small −$3, Medium base, Large +$2)
         /// is handled by <see cref="Entree.Price"/>.
         /// </summary>
-        protected override decimal MediumBasePrice
-        {
-            get
-            {
-                decimal m = 7.99m;
-                if (Ingredients[IngredientType.Avocado].Included) m += 1.00m;
-                return m;
-            }
-        }
+        protected override decimal MediumBasePrice => 7.99m;
 
         /// <summary>
         /// Helper method to register an ingredient with its default and included state.

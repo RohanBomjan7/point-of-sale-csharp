@@ -1,4 +1,7 @@
-﻿namespace SubHero.DataTests
+﻿using System.ComponentModel;
+using SubHero.Data.Entrees;
+
+namespace SubHero.DataTests
 {
     /// <summary>
     /// Unit tests for the <see cref="Combo"/> class, ensuring it behaves as expected
@@ -63,6 +66,29 @@
         {
             var x = new Combo();
             Assert.Equal(x.Name, x.ToString());
+        }
+
+        [Fact]
+        public void ChangingEntreeNotifiesCombo()
+        {
+            Combo c = new();
+            Assert.PropertyChanged(c, nameof(Combo.PreparationInformation), () => c.SandwichChoice = new ClubSub());
+            Assert.PropertyChanged(c, nameof(Combo.Price), () => c.SandwichChoice = new ClubSub());
+            Assert.PropertyChanged(c, nameof(Combo.Calories), () => c.SandwichChoice = new ClubSub());
+        }
+
+        [Fact]
+        public void ChangingSideNotifiesCombo()
+        {
+            Combo c = new();
+            Assert.PropertyChanged(c, nameof(Combo.PreparationInformation), () => c.SideChoice = new SideSalad());
+        }
+
+        [Fact]
+        public void ChangingDrinkNotifiesCombo()
+        {
+            Combo c = new();
+            Assert.PropertyChanged(c, nameof(Combo.PreparationInformation), () => c.DrinkChoice = new FountainDrink());
         }
     }
 }

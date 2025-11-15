@@ -52,7 +52,7 @@ namespace SubHero.Data.Sides
         /// <summary>
         /// Gets the total calories for the apple.
         /// </summary>
-        public override uint Calories => 95;
+        public override uint Calories => 100u;
 
         /// <summary>
         /// Gets the preparation information for the apple.

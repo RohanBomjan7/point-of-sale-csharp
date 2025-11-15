@@ -73,6 +73,8 @@ namespace SubHero.PointOfSale
                 if (ComboScreen.DataContext is Combo c)
                     ShowEditorFor(c.DrinkChoice);
             };
+
+            StartNewOrderAfterPayment();
         }
 
         /// <summary>
@@ -105,6 +107,7 @@ namespace SubHero.PointOfSale
             CookiesScreen.Visibility = Visibility.Collapsed;
             SideSaladScreen.Visibility = Visibility.Collapsed;
             ComboScreen.Visibility = Visibility.Collapsed;
+            LemonadeScreen.Visibility = Visibility.Collapsed;
 
             switch (item)
             {
@@ -136,6 +139,11 @@ namespace SubHero.PointOfSale
                     ComboScreen.Visibility = Visibility.Visible;
                     break;
 
+                case Lemonade lem:                
+                    LemonadeScreen.Bind(lem);
+                    LemonadeScreen.Visibility = Visibility.Visible;
+                    break;
+
                 default:
                     // Unknown type → return to menu.
                     Menu.Visibility = Visibility.Visible;
@@ -143,20 +151,22 @@ namespace SubHero.PointOfSale
             }
         }
 
+        public void ReturnToActiveOrder()
+        {
+            PaymentScreen.DataContext = null;
+            ShowOnly(Menu); // or ShowOnly(the last editor you want visible)
+        }
+
         /// <summary>
         /// Navigates back to the main menu screen and hides all editor screens.
         /// </summary>
         /// <param name="sender">The source of the click event.</param>
         /// <param name="e">The routed event data.</param>
-        public void BackToMenu_Click(object sender, RoutedEventArgs e)
+        private void BackToMenu_Click(object sender, RoutedEventArgs e)
         {
-            Menu.Visibility = Visibility.Visible;
-            FountainDrinkScreen.Visibility = Visibility.Collapsed;
-            EntreeScreen.Visibility = Visibility.Collapsed;
-            CookiesScreen.Visibility = Visibility.Collapsed;
-            SideSaladScreen.Visibility = Visibility.Collapsed;
-            ComboScreen.Visibility = Visibility.Collapsed;
+            (Window.GetWindow(this) as MainWindow)?.ReturnToActiveOrder();
         }
+
 
         /// <summary>
         /// Cancels the current order but keeps the same order number.
@@ -166,8 +176,7 @@ namespace SubHero.PointOfSale
         /// <param name="e">The routed event data.</param>
         private void CancelOrder_Click(object sender, RoutedEventArgs e)
         {
-            int currentNumber = _order.Number;
-            _order = new Order(currentNumber);
+            _order = new Order();
 
             Menu.Bind(_order);
             Summary.Bind(_order);
@@ -194,7 +203,26 @@ namespace SubHero.PointOfSale
             ComboScreen.Visibility = Visibility.Collapsed;
 
             PaymentScreen.Visibility = Visibility.Visible;
+            ShowOnly(PaymentScreen);
         }
+        private void ShowOnly(FrameworkElement target)
+        {
+            var screens = new FrameworkElement[]
+            {
+        Menu,                // your menu grid/control
+        EntreeScreen,
+        CookiesScreen,
+        FountainDrinkScreen,
+        LemonadeScreen,
+        SideSaladScreen,
+        ComboScreen,
+        PaymentScreen
+            };
+
+            foreach (var s in screens)
+                s.Visibility = (s == target) ? Visibility.Visible : Visibility.Collapsed;
+        }
+
 
         /// <summary>
         /// Handles conversion from an entrée to a combo:
@@ -231,10 +259,23 @@ namespace SubHero.PointOfSale
         /// </remarks>
         public void StartNewOrderAfterPayment()
         {
+            // 1) Hide payment completely and clear its VM
+            PaymentScreen.DataContext = null;
+            PaymentScreen.Visibility = Visibility.Collapsed;
+
+            // 2) Create a fresh order and re-bind the summary
             _order = new Order();
-            Menu.Bind(_order);
             Summary.Bind(_order);
-            BackToMenu_Click(this, new RoutedEventArgs());
+            Menu.Bind(_order);
+
+            EntreeScreen.DataContext = null;
+            CookiesScreen.DataContext = null;
+            FountainDrinkScreen.DataContext = null;
+            SideSaladScreen.DataContext = null;
+            ComboScreen.DataContext = null;
+
+            // 3) Return to the menu UI
+            ShowOnly(Menu);
         }
 
         /// <summary>

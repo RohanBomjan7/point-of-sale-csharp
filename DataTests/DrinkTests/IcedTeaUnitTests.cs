@@ -1,4 +1,6 @@
-﻿namespace SubHero.DataTests.DrinkTests
+﻿using System.ComponentModel;
+
+namespace SubHero.DataTests.DrinkTests
 {
     /// <summary>
     /// Unit tests for the <see cref="IcedTea"/> class, 
@@ -56,6 +58,34 @@
         {
             var x = new IcedTea();
             Assert.Equal(x.Name, x.ToString());
+        }
+
+        [Fact]
+        public void ImplementsINotifyPropertyChanged()
+        {
+            var p = new IcedTea();
+            Assert.IsAssignableFrom<INotifyPropertyChanged>(p);
+        }
+
+        [Theory]
+        [InlineData(SizeType.Small)]
+        [InlineData(SizeType.Medium)]
+        [InlineData(SizeType.Large)]
+        public void ChangingSizeNotifies(SizeType size)
+        {
+            var p = new IcedTea();
+
+            Assert.PropertyChanged(p, nameof(IcedTea.Size), () => p.Size = size);
+            Assert.PropertyChanged(p, nameof(IcedTea.Price), () => p.Size = size);
+            Assert.PropertyChanged(p, nameof(IcedTea.Calories), () => p.Size = size);
+            Assert.PropertyChanged(p, nameof(IcedTea.PreparationInformation), () => p.Size = size);
+        }
+
+        [Fact]
+        public void ChangingIceNotifiesPrep()
+        {
+            var p = new IcedTea();
+            Assert.PropertyChanged(p, nameof(IcedTea.PreparationInformation), () => p.Ice = !p.Ice);
         }
     }
 }
