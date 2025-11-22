@@ -9,6 +9,15 @@ namespace SubHero.DataTests.DrinkTests
     public class IcedTeaUnitTests
     {
         /// <summary>
+        /// IcedTea Propert changed
+        /// </summary>
+        [Fact]
+        public void IcedTeaShouldImplementINotifyPropertyChanged()
+        {
+            var Ice = new IcedTea();
+            Assert.IsAssignableFrom<INotifyPropertyChanged>(Ice);
+        }
+        /// <summary>
         /// Ensures that <see cref="IcedTea"/> can be assigned 
         /// to both <see cref="IMenuItem"/> and <see cref="Drink"/>.
         /// </summary>
@@ -22,6 +31,30 @@ namespace SubHero.DataTests.DrinkTests
             var t = new IcedTea();
             Assert.IsAssignableFrom<IMenuItem>(t);
             Assert.IsAssignableFrom<Drink>(t);
+        }
+
+        /// <summary>
+        /// size changed
+        /// </summary>
+        /// <param name="size">s</param>
+        /// <param name="propertyName">s</param>
+        [Theory]
+        [InlineData(SizeType.Small, "DrinkSize")]
+        [InlineData(SizeType.Medium, "DrinkSize")]
+        [InlineData(SizeType.Large, "DrinkSize")]
+        [InlineData(SizeType.Small, "Price")]
+        [InlineData(SizeType.Medium, "Price")]
+        [InlineData(SizeType.Large, "Price")]
+        [InlineData(SizeType.Small, "Calories")]
+        [InlineData(SizeType.Medium, "Calories")]
+        [InlineData(SizeType.Large, "Calories")]
+        public void ChangingSizeShouldNotifyIcedTeaProperties(SizeType size, string propertyName)
+        {
+            var drink = new IcedTea();
+            Assert.PropertyChanged(drink, propertyName, () =>
+            {
+                drink.DrinkSize = size;
+            });
         }
 
         /// <summary>
@@ -59,14 +92,19 @@ namespace SubHero.DataTests.DrinkTests
             var x = new IcedTea();
             Assert.Equal(x.Name, x.ToString());
         }
-
+        /// <summary>
+        /// impl
+        /// </summary>
         [Fact]
         public void ImplementsINotifyPropertyChanged()
         {
             var p = new IcedTea();
             Assert.IsAssignableFrom<INotifyPropertyChanged>(p);
         }
-
+        /// <summary>
+        /// changed property
+        /// </summary>
+        /// <param name="size">p</param>
         [Theory]
         [InlineData(SizeType.Small)]
         [InlineData(SizeType.Medium)]
@@ -80,7 +118,9 @@ namespace SubHero.DataTests.DrinkTests
             Assert.PropertyChanged(p, nameof(IcedTea.Calories), () => p.Size = size);
             Assert.PropertyChanged(p, nameof(IcedTea.PreparationInformation), () => p.Size = size);
         }
-
+        /// <summary>
+        /// changed property
+        /// </summary>
         [Fact]
         public void ChangingIceNotifiesPrep()
         {

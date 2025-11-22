@@ -7,53 +7,77 @@ using SubHero.Data.Enums;
 namespace SubHero.Data.Drinks
 {
     /// <summary>
-    /// Represents an iced tea drink option.
-    /// Supports customization of sweetness and ice,
-    /// and calculates price and calories based on size and options.
+    /// Represents a customizable iced tea drink.
+    /// Supports size, sweetness, and ice options, and automatically updates
+    /// price, calories, and preparation instructions through
+    /// <see cref="INotifyPropertyChanged"/>.
     /// </summary>
     public sealed class IcedTea : Drink, INotifyPropertyChanged
     {
+        /// <summary>
+        /// Occurs when a drink property value changes.
+        /// </summary>
         public event PropertyChangedEventHandler? PropertyChanged;
 
-        private void OnPropertyChanged([CallerMemberName] string? name = null) =>
+        /// <summary>
+        /// Raises the <see cref="PropertyChanged"/> event for a property.
+        /// </summary>
+        /// <param name="name">The name of the changed property.</param>
+        private void OnPropertyChanged([CallerMemberName] string? name = null)
+        {
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
+        }
 
-        private SizeType _size = SizeType.Small;   // start at Small so every InlineData hits a change
+        /// <summary>
+        /// Backing field for <see cref="DrinkSize"/> / <see cref="Size"/>.
+        /// </summary>
+        private SizeType _size = SizeType.Small;
+
+        /// <summary>
+        /// Backing field for <see cref="Ice"/>.
+        /// </summary>
         private bool _ice = true;
+
+        /// <summary>
+        /// Backing field for <see cref="Sweet"/>.
+        /// </summary>
         private bool _sweet = true;
 
         /// <summary>
-        /// Gets or sets the drink size.
-        /// </summary>
-        /// <remarks>
-        /// Changing this notifies <see cref="Size"/>, <see cref="Price"/>,
+        /// Gets or sets the size of the iced tea.
+        /// Notifies size-dependent properties:
+        /// <see cref="Size"/>, <see cref="Price"/>,
         /// <see cref="Calories"/>, and <see cref="PreparationInformation"/>.
-        /// </remarks>
-        public SizeType Size
+        /// </summary>
+        public SizeType DrinkSize
         {
             get => _size;
             set
             {
-                // IMPORTANT: no "if (_size == value) return;" here
                 _size = value;
-                OnPropertyChanged();                     // "Size"
-                OnPropertyChanged(nameof(Price));        // Price depends on size
-                OnPropertyChanged(nameof(Calories));     // Calories depend on size
+
+                OnPropertyChanged(nameof(DrinkSize));
+                OnPropertyChanged(nameof(Size));
+                OnPropertyChanged(nameof(Price));
+                OnPropertyChanged(nameof(Calories));
                 OnPropertyChanged(nameof(PreparationInformation));
             }
         }
+
         /// <summary>
-        /// Alias used by some tests/tutorials.
-        /// Setting this simply redirects to <see cref="Size"/>.
+        /// Gets or sets the drink size.
+        /// This is an alias to <see cref="DrinkSize"/> for compatibility.
         /// </summary>
-        public SizeType DrinkSize
+        public SizeType Size
         {
-            get => Size;
-            set => Size = value;
+            get => DrinkSize;
+            set => DrinkSize = value;
         }
 
         /// <summary>
-        /// Gets or sets whether ice is included (default true).
+        /// Gets or sets whether the drink includes ice.
+        /// Defaults to <c>true</c>.
+        /// Changing this also updates <see cref="PreparationInformation"/>.
         /// </summary>
         public bool Ice
         {
@@ -61,14 +85,18 @@ namespace SubHero.Data.Drinks
             set
             {
                 if (_ice == value) return;
+
                 _ice = value;
-                OnPropertyChanged(); // "Ice"
+                OnPropertyChanged();
                 OnPropertyChanged(nameof(PreparationInformation));
             }
         }
 
         /// <summary>
-        /// Gets or sets whether the tea is sweetened (default true).
+        /// Gets or sets whether the iced tea is sweetened.
+        /// Defaults to <c>true</c>.
+        /// Changing this updates <see cref="Calories"/>
+        /// and <see cref="PreparationInformation"/>.
         /// </summary>
         public bool Sweet
         {
@@ -76,23 +104,31 @@ namespace SubHero.Data.Drinks
             set
             {
                 if (_sweet == value) return;
+
                 _sweet = value;
-                OnPropertyChanged(); // "Sweet"
+                OnPropertyChanged();
                 OnPropertyChanged(nameof(Calories));
                 OnPropertyChanged(nameof(PreparationInformation));
             }
         }
 
+        /// <summary>
+        /// Gets the display name of this drink.
+        /// </summary>
         public override string Name => "Iced Tea";
 
+        /// <summary>
+        /// Gets a brief description of the iced tea.
+        /// </summary>
         public override string Description =>
-            "Freshly brewed iced tea with choice of sweetness";
+            "Freshly brewed iced tea with choice of sweetness.";
 
         /// <summary>
-        /// Price by size: Small = 2.25, Medium = 2.50, Large = 3.00.
+        /// Gets the price based on drink size.
+        /// Small = $2.25, Medium = $2.50, Large = $3.00.
         /// </summary>
         public override decimal Price =>
-            Size switch
+            DrinkSize switch
             {
                 SizeType.Small => 2.25m,
                 SizeType.Medium => 2.50m,
@@ -101,36 +137,46 @@ namespace SubHero.Data.Drinks
             };
 
         /// <summary>
-        /// Calories based on size and sweetness.
-        /// Medium sweet = 180, medium unsweet = 5; others scale by ounces.
+        /// Gets the total calorie count for the iced tea.
+        /// Medium sweet = 180 calories, medium unsweet = 5 calories.
+        /// Other sizes scale proportionally by fluid ounces.
         /// </summary>
         public override uint Calories
         {
             get
             {
-                int medium = Sweet ? 180 : 5;
-                double factor = Size switch
+                int mediumBase = Sweet ? 180 : 5;
+
+                double scale = DrinkSize switch
                 {
                     SizeType.Small => 16.0 / 20.0,
                     SizeType.Medium => 1.0,
                     SizeType.Large => 32.0 / 20.0,
                     _ => 1.0
                 };
-                return (uint)Math.Round(medium * factor);
+
+                return (uint)Math.Round(mediumBase * scale);
             }
         }
 
         /// <summary>
-        /// Preparation info: size, plus "Unsweetened" and/or "Hold Ice".
+        /// Gets a collection of preparation notes for this drink.
+        /// Always lists the drink size, and may include:
+        /// "Unsweetened" and/or "Hold Ice".
         /// </summary>
         public override IEnumerable<string> PreparationInformation
         {
             get
             {
-                var info = new List<string> { Size.ToString() };
-                if (!Sweet) info.Add("Unsweetened");
-                if (!Ice) info.Add("Hold Ice");
-                return info;
+                var list = new List<string> { DrinkSize.ToString() };
+
+                if (!Sweet)
+                    list.Add("Unsweetened");
+
+                if (!Ice)
+                    list.Add("Hold Ice");
+
+                return list;
             }
         }
     }

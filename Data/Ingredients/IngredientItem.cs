@@ -10,20 +10,39 @@ using SubHero.Data.Enums;
 namespace SubHero.Data.Ingredients
 {
     /// <summary>
-    /// Represents a single ingredient option for a menu item, including its
-    /// name, calories, unit cost, and default/included states.
+    /// Represents a single ingredient option for a menu item.
+    /// Stores nutritional data, pricing, default status, and whether
+    /// the ingredient is currently included on the item.
+    /// Supports <see cref="INotifyPropertyChanged"/> to update UI elements
+    /// when an ingredient is toggled on or off.
     /// </summary>
-    public sealed class IngredientItem : INotifyPropertyChanged
+    public class IngredientItem : INotifyPropertyChanged
     {
+        /// <summary>
+        /// Occurs when an ingredient property changes, such as when
+        /// <see cref="Included"/> is toggled.
+        /// </summary>
         public event PropertyChangedEventHandler? PropertyChanged;
-        private void OnPropertyChanged([CallerMemberName] string? p = null)
-            => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(p));
-        void OnPC(string n) => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(n));
 
         /// <summary>
-        /// Create a new ingredient item for the given <paramref name="ingredient"/>.
-        /// Use <paramref name="isDefault"/> to mark it as part of the recipe by default.
+        /// Raises the <see cref="PropertyChanged"/> event.
         /// </summary>
+        /// <param name="name">The name of the changed property.</param>
+        private void OnPropertyChanged([CallerMemberName] string? name = null)
+        {
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
+        }
+
+        /// <summary>
+        /// Initializes a new <see cref="IngredientItem"/> based on the given
+        /// <see cref="IngredientType"/>. Automatically populates its display name,
+        /// calorie value, and cost, and sets default inclusion if specified.
+        /// </summary>
+        /// <param name="ingredient">The type of ingredient.</param>
+        /// <param name="isDefault">
+        /// Whether this ingredient is part of the default configuration
+        /// for an entrée or salad.
+        /// </param>
         public IngredientItem(IngredientType ingredient, bool isDefault = false)
         {
             Ingredient = ingredient;
@@ -31,18 +50,37 @@ namespace SubHero.Data.Ingredients
             Calories = CaloriesFor(ingredient);
             UnitCost = UnitCostFor(ingredient);
             Default = isDefault;
-            _included = isDefault;                   // <- matches the recipe by default
+            _included = isDefault;
         }
 
+        /// <summary>
+        /// Gets the underlying ingredient type this item represents.
+        /// </summary>
         public IngredientType Ingredient { get; }
+
+        /// <summary>
+        /// Gets the human-readable display name of the ingredient.
+        /// </summary>
         public string Name { get; }
+
+        /// <summary>
+        /// Gets the calorie value of one unit of this ingredient.
+        /// </summary>
         public uint Calories { get; }
+
+        /// <summary>
+        /// Gets the additional price added when this ingredient is included.
+        /// </summary>
         public decimal UnitCost { get; }
 
-        private bool _included;
         /// <summary>
-        /// Whether this ingredient is currently included in the item.
-        /// Defaults to the recipe value (<see cref="Default"/>).
+        /// Backing field for <see cref="Included"/>.
+        /// </summary>
+        private bool _included;
+
+        /// <summary>
+        /// Gets or sets whether the ingredient is currently included.
+        /// Triggers UI updates via <see cref="PropertyChanged"/>.
         /// </summary>
         public bool Included
         {
@@ -51,17 +89,27 @@ namespace SubHero.Data.Ingredients
             {
                 if (_included == value) return;
                 _included = value;
-                OnPropertyChanged();   // nameof(Included)
+                OnPropertyChanged(); // "Included"
             }
         }
 
-
         /// <summary>
-        /// True if this ingredient is part of the item's default recipe.
+        /// Gets a value indicating whether this ingredient was included by default.
+        /// Default ingredients generally start included, whereas optional ingredients do not.
         /// </summary>
         public bool Default { get; init; }
 
+        /// <summary>
+        /// Returns the ingredient's display name as its string representation.
+        /// </summary>
+        /// <returns>ingredients</returns>
         public override string ToString() => Name;
+
+        /// <summary>
+        /// display name
+        /// </summary>
+        /// <param name="t">e</param>
+        /// <returns>r</returns>
         private static string DisplayName(IngredientType t) => t switch
         {
             IngredientType.CheddarCheese => "Cheddar Cheese",
@@ -78,81 +126,96 @@ namespace SubHero.Data.Ingredients
             _ => SplitCamel(t.ToString())
         };
 
+        /// <summary>
+        /// Splits a PascalCase or camelCase identifier into separate words
+        /// </summary>
+        /// <param name="s">s</param>
+        /// <returns>r</returns>
         private static string SplitCamel(string s)
         {
-            var sb = new System.Text.StringBuilder();
+            var sb = new StringBuilder();
             foreach (var c in s)
             {
-                if (char.IsUpper(c) && sb.Length > 0) sb.Append(' ');
+                if (char.IsUpper(c) && sb.Length > 0)
+                    sb.Append(' ');
                 sb.Append(c);
             }
             return sb.ToString();
         }
 
+        /// <summary>
+        /// Returns the estimated calorie count for a given ingredient type.
+        /// </summary>
+        /// <param name="t">a</param>
+        /// <returns>r</returns>
         private static uint CaloriesFor(IngredientType t) => t switch
         {
-            // 80-calorie group (meats/cheeses)
-            IngredientType.Bacon or IngredientType.Turkey or IngredientType.Ham
-                or IngredientType.CheddarCheese or IngredientType.SwissCheese
-                or IngredientType.ProvoloneCheese => 80u,
+            IngredientType.Bacon
+                or IngredientType.Turkey
+                or IngredientType.Ham
+                or IngredientType.CheddarCheese
+                or IngredientType.SwissCheese
+                or IngredientType.ProvoloneCheese
+                    => 80u,
 
-            // 100-calorie group (premium add-ons)
             IngredientType.Avocado
-                or IngredientType.Mayo or IngredientType.ChipotleMayo => 100u,
+                or IngredientType.Mayo
+                or IngredientType.ChipotleMayo
+                    => 100u,
 
-            // 5-calorie group (light veggies)
-            IngredientType.Lettuce or IngredientType.RedOnion
-                or IngredientType.Cucumber or IngredientType.Sprouts => 5u,
+            IngredientType.Lettuce
+                or IngredientType.RedOnion
+                or IngredientType.Cucumber
+                or IngredientType.Sprouts
+                    => 5u,
 
-            // 10-calorie group (medium veggies)
             IngredientType.Tomato => 10u,
 
-            // 120-calorie group (heavy spreads)
-            IngredientType.CranberrySauce or IngredientType.Salami
-                or IngredientType.Hummus => 120u,
+            IngredientType.CranberrySauce
+                or IngredientType.Salami
+                or IngredientType.Hummus
+                    => 120u,
 
-            // 150-calorie group
             IngredientType.CreamCheese => 150u,
 
-            // 70-calorie group
-            IngredientType.FetaCheese or IngredientType.ItalianDressing => 70u,
+            IngredientType.FetaCheese
+                or IngredientType.ItalianDressing
+                    => 70u,
 
-            // 15-calorie group
-            IngredientType.KalamataOlives or IngredientType.RoastedRedPeppers => 15u,
+            IngredientType.KalamataOlives
+                or IngredientType.RoastedRedPeppers
+                    => 15u,
 
-            // 90-calorie group
             IngredientType.Pepperoni => 90u,
 
-            // 200-calorie group
             IngredientType.RanchDressing => 200u,
 
             _ => 0u
         };
 
-
+        /// <summary>
+        /// Used to populate the <see cref="UnitCost"/> property.
+        /// </summary>
+        /// <param name="t">h</param>
+        /// <returns>Returns the additional price charged when the Ingredient is included.</returns>
         private static decimal UnitCostFor(IngredientType t) => t switch
         {
-            // $0.50 cheeses
             IngredientType.CheddarCheese
                 or IngredientType.SwissCheese
                 or IngredientType.ProvoloneCheese
-                => 0.50m,
+                    => 0.50m,
 
-            // $1.00 meats / big extras
             IngredientType.Turkey
                 or IngredientType.Ham
                 or IngredientType.Bacon
                 or IngredientType.Avocado
-                => 1.00m,
+                    => 1.00m,
 
-            // $0.25 “small” extras
             IngredientType.RanchDressing
                 or IngredientType.KalamataOlives
-                => 0.25m,
+                    => 0.25m,
 
-            // everything else is free
             _ => 0.00m
         };
-
     }
 }

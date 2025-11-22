@@ -1,8 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using SubHero.Data.Enums;
 using SubHero.Data.Ingredients;
 
@@ -29,6 +25,11 @@ namespace SubHero.Data.Entrees
             Add(IngredientType.Tomato, def: true, on: true);
             Add(IngredientType.ItalianDressing, def: true, on: true);
             Add(IngredientType.RoastedRedPeppers, def: true, on: true);
+
+            // Optional / non-default ingredients: included = false, default = false
+            // These are needed for the Milestone 9 tests:
+            Add(IngredientType.Bacon, def: false, on: false);
+            Add(IngredientType.SwissCheese, def: false, on: false);
         }
 
         /// <summary>
@@ -39,7 +40,8 @@ namespace SubHero.Data.Entrees
         /// <summary>
         /// Gets a short description of this menu item.
         /// </summary>
-        public override string Description => "An Italian-inspired sub with layers of savory meats and cheeses";
+        public override string Description =>
+            "An Italian-inspired sub with layers of savory meats and cheeses";
 
         /// <summary>
         /// Gets the medium baseline price for this specialty sub.
@@ -49,12 +51,18 @@ namespace SubHero.Data.Entrees
         protected override decimal MediumBasePrice => 10.99m;
 
         /// <summary>
-        /// Helper method to add an ingredient to the <see cref="Ingredients"/> collection.
+        /// Helper method to add an ingredient to the entrée using the
+        /// base <see cref="Entree.AddIngredient"/> so that PropertyChanged
+        /// events are wired correctly.
         /// </summary>
         /// <param name="t">The ingredient type.</param>
-        /// <param name="def"><c>true</c> if this ingredient is part of the default recipe; otherwise <c>false</c>.</param>
-        /// <param name="on"><c>true</c> if the ingredient is included by default; otherwise <c>false</c>.</param>
+        /// <param name="def">
+        /// <c>true</c> if this ingredient is part of the default recipe; otherwise <c>false</c>.
+        /// </param>
+        /// <param name="on">
+        /// <c>true</c> if the ingredient is included by default; otherwise <c>false</c>.
+        /// </param>
         private void Add(IngredientType t, bool def, bool on) =>
-            Ingredients[t] = new IngredientItem(t) { Default = def, Included = on };
+            base.AddIngredient(t, def, on);
     }
 }

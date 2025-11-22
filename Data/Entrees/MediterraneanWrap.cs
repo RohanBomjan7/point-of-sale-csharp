@@ -1,8 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using SubHero.Data.Enums;
 using SubHero.Data.Ingredients;
 
@@ -20,7 +16,7 @@ namespace SubHero.Data.Entrees
         /// </summary>
         public MediterraneanWrap() : base(BreadType.Wrap)
         {
-            // Default-included ingredients
+            // Default-included ingredients (included = true, default = true)
             Add(IngredientType.Hummus, def: true, on: true);
             Add(IngredientType.FetaCheese, def: true, on: true);
             Add(IngredientType.KalamataOlives, def: true, on: true);
@@ -29,8 +25,10 @@ namespace SubHero.Data.Entrees
             Add(IngredientType.ItalianDressing, def: true, on: true);
             Add(IngredientType.RoastedRedPeppers, def: true, on: true);
 
-            // Optional ingredient (not included by default)
+            // Optional ingredients (not included by default, default = false)
             Add(IngredientType.Avocado, def: false, on: false);
+            Add(IngredientType.Bacon, def: false, on: false);
+            Add(IngredientType.SwissCheese, def: false, on: false);
         }
 
         /// <summary>
@@ -42,16 +40,18 @@ namespace SubHero.Data.Entrees
         /// Gets a short description of this menu item.
         /// </summary>
         public override string Description => "A vegetarian Mediterranean-style wrap";
+
         /// <summary>
-        /// short discripyion
+        /// Convenience property for toggling hummus.
         /// </summary>
         public bool Hummus
         {
             get => Ingredients[IngredientType.Hummus].Included;
             set => Ingredients[IngredientType.Hummus].Included = value;
         }
+
         /// <summary>
-        /// italian
+        /// Convenience property for toggling Italian dressing.
         /// </summary>
         public bool ItalianDressing
         {
@@ -61,20 +61,22 @@ namespace SubHero.Data.Entrees
 
         /// <summary>
         /// Gets the medium baseline price for this specialty wrap.
-        /// Adds <c>$1.00</c> if avocado is included.
         /// Size scaling (Small −$3, Medium base, Large +$2)
         /// is handled by <see cref="Entree.Price"/>.
+        /// Additional ingredient costs are handled by
+        /// <see cref="Entree.AddedIngredientsCost"/>.
         /// </summary>
         protected override decimal MediumBasePrice => 7.99m;
 
         /// <summary>
-        /// Helper method to register an ingredient with its default and included state.
+        /// Helper method to register an ingredient with its default and included state,
+        /// using the base <see cref="Entree.AddIngredient"/> so that PropertyChanged
+        /// events are correctly wired.
         /// </summary>
         /// <param name="t">The type of ingredient.</param>
         /// <param name="def"><c>true</c> if the ingredient is part of the default recipe.</param>
         /// <param name="on"><c>true</c> if the ingredient should initially be included.</param>
         private void Add(IngredientType t, bool def, bool on) =>
-            Ingredients[t] = new IngredientItem(t) { Default = def, Included = on };
+            base.AddIngredient(t, def, on);
     }
 }
-
