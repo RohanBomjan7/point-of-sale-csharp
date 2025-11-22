@@ -1,4 +1,5 @@
-﻿using SubHero.Data.Enums;
+﻿using System.ComponentModel;
+using SubHero.Data.Enums;
 
 namespace SubHero.DataTests.SideTests
 {
@@ -9,6 +10,15 @@ namespace SubHero.DataTests.SideTests
     /// </summary>
     public class CookiesUnitTests
     {
+        /// <summary>
+        /// cookies property changed
+        /// </summary>
+        [Fact]
+        public void CookiesShouldImplementINotifyPropertyChanged()
+        {
+            var drink = new Cookies();
+            Assert.IsAssignableFrom<INotifyPropertyChanged>(drink);
+        }
         /// <summary>
         /// Ensures that <see cref="Cookies"/> can be assigned
         /// to both <see cref="IMenuItem"/> and <see cref="Side"/>.

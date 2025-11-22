@@ -22,7 +22,8 @@ namespace SubHero.Data.Entrees
         /// Raises <see cref="PropertyChanged"/> for the property named <paramref name="n"/>.
         /// </summary>
         /// <param name="n">The property name.</param>
-        protected void OnPC(string n) => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(n));
+        protected void OnPC(string n) =>
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(n));
 
         /// <summary>
         /// Raises <see cref="PropertyChanged"/> for the specified property.
@@ -89,12 +90,10 @@ namespace SubHero.Data.Entrees
             {
                 if (_bread == value) return;
 
-                // Reject illegal bread/size combinations.
                 if (!IsBreadChangeAllowed(value, _size)) return;
 
                 _bread = value;
 
-                // If Wrap, force Medium size (only legal size for Wrap).
                 if (_bread == BreadType.Wrap && _size != SizeType.Medium)
                 {
                     _size = SizeType.Medium;
@@ -103,7 +102,7 @@ namespace SubHero.Data.Entrees
                 }
 
                 OnPropertyChanged();                        // Bread
-                OnPropertyChanged(nameof(SizeOptions));     // Options changed
+                OnPropertyChanged(nameof(SizeOptions));
                 OnPropertyChanged(nameof(Price));
                 OnPropertyChanged(nameof(Calories));
                 OnPropertyChanged(nameof(PreparationInformation));
@@ -120,23 +119,26 @@ namespace SubHero.Data.Entrees
             {
                 if (_size == value) return;
 
-                // Reject illegal size/bread combinations.
                 if (!IsSizeChangeAllowed(_bread, value)) return;
 
                 _size = value;
 
                 OnPropertyChanged();                        // Size
-                OnPropertyChanged(nameof(BreadOptions));    // Options changed
+                OnPropertyChanged(nameof(BreadOptions));
                 OnPropertyChanged(nameof(Price));
                 OnPropertyChanged(nameof(Calories));
                 OnPropertyChanged(nameof(PreparationInformation));
             }
         }
 
-        /// <summary>Display name for the entrée.</summary>
+        /// <summary>
+        /// Display name for the entrée.
+        /// </summary>
         public abstract string Name { get; }
 
-        /// <summary>Human-readable description for the entrée.</summary>
+        /// <summary>
+        /// Human-readable description for the entrée.
+        /// </summary>
         public abstract string Description { get; }
 
         /// <summary>
@@ -147,7 +149,7 @@ namespace SubHero.Data.Entrees
         public Dictionary<IngredientType, IngredientItem> Ingredients { get; } = new();
 
         /// <summary>
-        /// Convenience alias for ingredient map used by some derived classes.
+        /// Convenience alias for the ingredient map that some derived classes may use.
         /// </summary>
         protected readonly Dictionary<IngredientType, IngredientItem> Ingredient = new();
 
@@ -163,7 +165,7 @@ namespace SubHero.Data.Entrees
             Ingredients.Values.Where(i => i.Included && !i.Default).Sum(i => i.UnitCost);
 
         /// <summary>
-        /// Price adjusted by <see cref="Size"/> plus <see cref="AddedIngredientsCost"/>:
+        /// Price adjusted by <see cref="Size"/> plus <see cref="AddedIngredientsCost"/>.
         /// Small = Medium − 3.00; Medium = base; Large = Medium + 2.00.
         /// </summary>
         public decimal Price => (Size switch
@@ -181,15 +183,14 @@ namespace SubHero.Data.Entrees
         {
             BreadType.Wrap => 220,
             BreadType.Wheat => 250,
-            BreadType.Sourdough => 270, // was 250 – +20 fixes small sourdough by +10 cal
+            BreadType.Sourdough => 270,
             BreadType.Hoagie => 285,
             _ => 250
         };
 
-
         /// <summary>
         /// Total calories (bread + included ingredients) scaled by size:
-        /// Small ×0.5, Medium ×1.0, Large ×1.5.
+        /// Small × 0.5, Medium × 1.0, Large × 1.5.
         /// </summary>
         public virtual uint Calories
         {
@@ -205,19 +206,23 @@ namespace SubHero.Data.Entrees
                     SizeType.Large => 1.5,
                     _ => 1.0
                 };
+
                 return (uint)Math.Floor(total * scale);
             }
         }
 
         /// <summary>
-        /// Preparation instructions (used by the order summary):
+        /// Preparation instructions describing how to prepare this entrée.
+        /// </summary>
+        /// <remarks>
+        /// Instructions include:
         /// <list type="bullet">
         /// <item><description>If bread is not the default, “Use &lt;Bread&gt;”.</description></item>
         /// <item><description>If bread is not Wrap, include the size (Small/Medium/Large).</description></item>
         /// <item><description>“Hold …” for default ingredients that were removed.</description></item>
         /// <item><description>“Add …” for non-default ingredients that were added.</description></item>
         /// </list>
-        /// </summary>
+        /// </remarks>
         public virtual IEnumerable<string> PreparationInformation
         {
             get
@@ -271,10 +276,10 @@ namespace SubHero.Data.Entrees
         };
 
         /// <summary>
-        /// Converts a <see cref="BreadType"/> to a friendly display string.
+        /// Converts a <see cref="BreadType"/> value to a user-friendly display string.
         /// </summary>
         /// <param name="b">The bread type.</param>
-        /// <returns>A user-friendly display string.</returns>
+        /// <returns>A user-friendly display name.</returns>
         protected static string BreadDisplay(BreadType b) => b switch
         {
             BreadType.Wheat => "Wheat Bread",
@@ -284,10 +289,11 @@ namespace SubHero.Data.Entrees
             _ => b.ToString()
         };
 
-        // 1) Wire-up once for every IngredientItem
         /// <summary>
-        /// Propagates ingredient toggles to dependent properties (price, calories, instructions).
+        /// Handles ingredient property changes and propagates them to entrée-level
         /// </summary>
+        /// <param name="sender">s</param>
+        /// <param name="e">e</param>
         private void OnIngredientChanged(object? sender, PropertyChangedEventArgs e)
         {
             if (e.PropertyName == nameof(IngredientItem.Included))
@@ -298,14 +304,12 @@ namespace SubHero.Data.Entrees
             }
         }
 
-        // 2a) Add/replace the whole set at once (nice for constructors)
         /// <summary>
         /// Replaces the entire ingredient set at once and wires change notifications.
         /// </summary>
         /// <param name="items">Pairs of ingredient type and whether it is a default inclusion.</param>
         protected void SetIngredients(IEnumerable<(IngredientType type, bool isDefault)> items)
         {
-            // Unhook old
             foreach (var old in Ingredients.Values)
                 old.PropertyChanged -= OnIngredientChanged;
 
@@ -313,7 +317,7 @@ namespace SubHero.Data.Entrees
 
             foreach (var (type, isDefault) in items)
             {
-                var ing = new IngredientItem(type, isDefault);   // Included = isDefault
+                var ing = new IngredientItem(type, isDefault);
                 ing.PropertyChanged += OnIngredientChanged;
                 Ingredients[type] = ing;
             }
@@ -324,13 +328,12 @@ namespace SubHero.Data.Entrees
             OnPropertyChanged(nameof(PreparationInformation));
         }
 
-        // 2b) Or add one at a time
         /// <summary>
         /// Adds or replaces a single ingredient and wires change notifications.
         /// </summary>
         /// <param name="t">The ingredient type.</param>
-        /// <param name="def">Whether the ingredient is a default inclusion.</param>
-        /// <param name="on">Whether the ingredient is currently included.</param>
+        /// <param name="isDefault">Whether the ingredient is a default inclusion.</param>
+        /// <param name="included">Whether the ingredient is currently included.</param>
         protected void AddIngredient(IngredientType t, bool isDefault, bool included)
         {
             if (Ingredients.TryGetValue(t, out var existing))
@@ -346,10 +349,16 @@ namespace SubHero.Data.Entrees
             OnPropertyChanged(nameof(PreparationInformation));
         }
 
-        // In Entree.cs – TEMPORARY, just for debugging
+        /// <summary>
+        /// Computes the total calories before size scaling, for debugging purposes.
+        /// </summary>
+        /// <returns>
+        /// The sum of bread calories and calories of all included ingredients,
+        /// without applying the size multiplier.
+        /// </returns>
         public int DebugTotalCaloriesBeforeSize()
         {
-            int bread = BreadBaseCalories;       // whatever you call it in Entree
+            int bread = BreadBaseCalories;
             int sum = bread;
 
             foreach (var ing in Ingredients.Values)
@@ -362,18 +371,19 @@ namespace SubHero.Data.Entrees
         }
 
         /// <summary>
-        /// All size options (unfiltered) — useful for binding raw lists.
+        /// Gets all size options (unfiltered), useful for binding raw size lists.
         /// </summary>
         public Array SizeOption => Enum.GetValues(typeof(SizeType));
 
         /// <summary>
-        /// All bread options (unfiltered) — useful for binding raw lists.
+        /// Gets all bread options (unfiltered), useful for binding raw bread lists.
         /// </summary>
         public Array BreadOption => Enum.GetValues(typeof(BreadType));
 
         /// <summary>
-        /// Returns the display name for list controls.
+        /// Returns the display name of the entrée, used by list controls.
         /// </summary>
+        /// <returns>The entrée's display name.</returns>
         public override string ToString() => Name;
     }
 }

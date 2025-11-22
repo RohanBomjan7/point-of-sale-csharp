@@ -1,19 +1,35 @@
-﻿namespace SubHero.DataTests.EntreeTests
+﻿using System.ComponentModel;
+
+namespace SubHero.DataTests.EntreeTests
 {
     /// <summary>
-    /// Unit tests for the <see cref="CustomSandwich"/> class,
-    /// verifying interface compliance and default property values.
+    /// Contains unit tests for the <see cref="CustomSandwich"/> entrée.
+    /// These tests verify:
+    /// <list type="bullet">
+    ///   <item><description>INotifyPropertyChanged compliance</description></item>
+    ///   <item><description>Correct default values for name, bread, size, and price</description></item>
+    ///   <item><description>Correct behavior of <see cref="CustomSandwich.ToString"/></description></item>
+    ///   <item><description>Ingredient-triggered property change notifications</description></item>
+    ///   <item><description>Debug calorie calculation behavior</description></item>
+    /// </list>
     /// </summary>
     public class CustomSandwichUnitTests
     {
         /// <summary>
-        /// Ensures that <see cref="CustomSandwich"/> can be assigned
-        /// to both <see cref="IMenuItem"/> and <see cref="Entree"/>.
+        /// Verifies that <see cref="CustomSandwich"/> implements
+        /// <see cref="INotifyPropertyChanged"/>.
         /// </summary>
-        /// <returns>
-        /// The test passes if a <see cref="CustomSandwich"/> instance
-        /// is assignable to both interfaces without error.
-        /// </returns>
+        [Fact]
+        public void CustomSandwichShouldImplementINotifyPropertyChanged()
+        {
+            var sandwich = new CustomSandwich();
+            Assert.IsAssignableFrom<INotifyPropertyChanged>(sandwich);
+        }
+
+        /// <summary>
+        /// Ensures that a <see cref="CustomSandwich"/> instance can be
+        /// assigned to both <see cref="IMenuItem"/> and <see cref="Entree"/>.
+        /// </summary>
         [Fact]
         public void Assignable()
         {
@@ -23,15 +39,16 @@
         }
 
         /// <summary>
-        /// Ensures that a new <see cref="CustomSandwich"/> has correct default values:
-        /// - Name
-        /// - Bread type
-        /// - Size
-        /// - Price
+        /// Verifies that the default property values on a new
+        /// <see cref="CustomSandwich"/> instance are correct.
+        /// Expected defaults:
+        /// <list type="bullet">
+        ///   <item><description>Name: "Custom Sandwich"</description></item>
+        ///   <item><description>Bread: Wheat</description></item>
+        ///   <item><description>Size: Medium</description></item>
+        ///   <item><description>Price: $5.99</description></item>
+        /// </list>
         /// </summary>
-        /// <returns>
-        /// The test passes if all default property values match expectations.
-        /// </returns>
         [Fact]
         public void Defaults()
         {
@@ -41,8 +58,10 @@
             Assert.Equal(SizeType.Medium, c.Size);
             Assert.Equal(5.99m, c.Price);
         }
+
         /// <summary>
-        /// tostring
+        /// Ensures that <see cref="CustomSandwich.ToString"/> returns
+        /// the same value as the entrée's <see cref="CustomSandwich.Name"/>.
         /// </summary>
         [Fact]
         public void ToStringReturnsName()
@@ -51,6 +70,9 @@
             Assert.Equal(x.Name, x.ToString());
         }
 
+        /// <summary>
+        /// A debug-only test used to confirm calorie calculations before and after
+        /// </summary>
         [Fact]
         public void Debug_CustomLargeHoagie_TurkeyHamBaconRanchOlives()
         {
@@ -58,7 +80,7 @@
             c.Bread = BreadType.Hoagie;
             c.Size = SizeType.Large;
 
-            // turn ON whatever that required test turns on:
+            // Enable multiple protein and topping ingredients
             c.AddIngredient(IngredientType.Turkey, true);
             c.AddIngredient(IngredientType.Ham, true);
             c.AddIngredient(IngredientType.Bacon, true);
@@ -67,7 +89,32 @@
 
             var beforeSize = c.DebugTotalCaloriesBeforeSize();
             var afterSize = c.Calories;
+
+            // No assertions—this test is for exploration/debug validation.
         }
 
+        /// <summary>
+        /// Verifies that toggling the inclusion of certain ingredients
+        /// correctly triggers the expected property change notifications,
+        /// such as price, calories, or preparation information.
+        /// </summary>
+        /// <param name="ingredient">The ingredient being toggled.</param>
+        /// <param name="propertyName">The expected property to raise a change event.</param>
+        [Theory]
+        [InlineData(IngredientType.Bacon, "Price")]
+        [InlineData(IngredientType.Bacon, "Calories")]
+        [InlineData(IngredientType.SwissCheese, "Price")]
+        [InlineData(IngredientType.SwissCheese, "PreparationInformation")]
+        public void ChangingIngredientShouldNotifyCustomSandwichProperties(
+            IngredientType ingredient, string propertyName)
+        {
+            var custom = new CustomSandwich();
+
+            Assert.PropertyChanged(custom, propertyName, () =>
+            {
+                custom.Ingredients[ingredient].Included =
+                    !custom.Ingredients[ingredient].Included;
+            });
+        }
     }
 }

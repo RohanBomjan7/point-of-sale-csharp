@@ -6,6 +6,9 @@ using System.Threading.Tasks;
 
 namespace SubHero.Data.Enums
 {
+    /// <summary>
+    /// cookieflavor
+    /// </summary>
     public enum CookieFlavor
     {
         /// <summary>Chocolate chip cookies.</summary>

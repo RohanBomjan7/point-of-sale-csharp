@@ -6,73 +6,84 @@ using SubHero.Data.Ingredients;
 namespace SubHero.Data.Entrees
 {
     /// <summary>
-    /// Represents a classic club sub sandwich.
+    /// Represents the Club Sub entrée, a classic deli-style sandwich
+    /// served on hoagie bread and loaded with premium meats, cheese,
+    /// vegetables, and sauces. Includes default and optional ingredients
+    /// and supports customization through the base <see cref="Entree"/> class.
     /// <para>
-    /// Defaults:
+    /// <b>Defaults:</b>
     /// <list type="bullet">
-    ///   <item><description>Bread = <see cref="BreadType.Hoagie"/></description></item>
-    ///   <item><description>Size = <see cref="SizeType.Medium"/> (enforced by <see cref="Entree"/>)</description></item>
-    ///   <item><description>Default ingredients included: turkey, ham, bacon, cheddar cheese, chipotle mayo, lettuce, tomato, red onion</description></item>
-    ///   <item><description>Optional adds (not included by default): Swiss cheese, avocado</description></item>
+    ///   <item><description>Bread: <see cref="BreadType.Hoagie"/></description></item>
+    ///   <item><description>Size: <see cref="SizeType.Medium"/></description></item>
+    ///   <item><description>Included ingredients: turkey, ham, bacon, cheddar cheese, chipotle mayo, lettuce, tomato, red onion</description></item>
+    ///   <item><description>Optional ingredients (not included): Swiss cheese, avocado</description></item>
     /// </list>
     /// </para>
     /// </summary>
     public sealed class ClubSub : Entree
     {
         /// <summary>
-        /// Initializes a new instance of the <see cref="ClubSub"/> class
-        /// with hoagie bread and default ingredients included.
+        /// Initializes a new instance of the <see cref="ClubSub"/> class.
+        /// Sets bread to <see cref="BreadType.Hoagie"/> and populates
+        /// default and optional ingredients.
         /// </summary>
         public ClubSub() : base(BreadType.Hoagie)
         {
-            // Defaults: included = true, default = true
-            Add(IngredientType.Turkey, def: true, on: true);
-            Add(IngredientType.Ham, def: true, on: true);
-            Add(IngredientType.Bacon, def: true, on: true);
-            Add(IngredientType.CheddarCheese, def: true, on: true);
-            Add(IngredientType.ChipotleMayo, def: true, on: true);
-            Add(IngredientType.Lettuce, def: true, on: true);
-            Add(IngredientType.Tomato, def: true, on: true);
-            Add(IngredientType.RedOnion, def: true, on: true);
+            // Defaults (included)
+            AddIngredient(IngredientType.Turkey, isDefault: true, included: true);
+            AddIngredient(IngredientType.Ham, isDefault: true, included: true);
+            AddIngredient(IngredientType.Bacon, isDefault: true, included: true);
+            AddIngredient(IngredientType.CheddarCheese, isDefault: true, included: true);
+            AddIngredient(IngredientType.ChipotleMayo, isDefault: true, included: true);
+            AddIngredient(IngredientType.Lettuce, isDefault: true, included: true);
+            AddIngredient(IngredientType.Tomato, isDefault: true, included: true);
+            AddIngredient(IngredientType.RedOnion, isDefault: true, included: true);
 
-            // Optional (non-default) adds: included = false, default = false
-            Add(IngredientType.SwissCheese, def: false, on: false);
-            Add(IngredientType.Avocado, def: false, on: false);
+            // Optional add-ons (not included)
+            AddIngredient(IngredientType.SwissCheese, isDefault: false, included: false);
+            AddIngredient(IngredientType.Avocado, isDefault: false, included: false);
         }
 
         /// <summary>
-        /// Gets the display name of this menu item.
+        /// Gets the display name for this entrée.
         /// </summary>
         public override string Name => "Club Sub";
 
         /// <summary>
-        /// Gets a short description of this menu item.
+        /// Gets a short marketing description for menu display.
         /// </summary>
-        public override string Description => "Classic club sandwich stacked high";
+        public override string Description =>
+            "Classic club sandwich stacked high";
+
         /// <summary>
-        /// swisss
+        /// Gets or sets whether Swiss cheese is included on the Club Sub.
+        /// A convenience wrapper around the ingredient dictionary.
         /// </summary>
         public bool SwissCheese
         {
             get => Ingredients[IngredientType.SwissCheese].Included;
             set => Ingredients[IngredientType.SwissCheese].Included = value;
         }
+
         /// <summary>
-        /// avocado
+        /// Gets or sets whether avocado is included on the Club Sub.
+        /// A convenience wrapper around the ingredient dictionary.
         /// </summary>
         public bool Avocado
         {
             get => Ingredients[IngredientType.Avocado].Included;
             set => Ingredients[IngredientType.Avocado].Included = value;
         }
+
         /// <summary>
-        /// Gets the medium baseline price for this specialty item.
+        /// Gets the medium-size base price for the Club Sub before size scaling.
+        /// Additional charges are applied for certain ingredient combinations.
         /// <para>
-        /// Price rules:
+        /// <b>Price rules:</b>
         /// <list type="bullet">
-        ///   <item><description>Base = $8.99</description></item>
-        ///   <item><description>+ $1.00 if both cheeses (cheddar and Swiss) are included</description></item>
-        ///   <item><description>+ $1.00 if avocado is included</description></item>
+        ///   <item><description>Base (medium): $8.49</description></item>
+        ///   <item><description>+ $0.50 when both cheddar and Swiss are included</description></item>
+        ///   <item><description>+ $0.50 when avocado is included</description></item>
         ///   <item><description>Size scaling applied by <see cref="Entree.Price"/></description></item>
         /// </list>
         /// </para>
@@ -85,20 +96,23 @@ namespace SubHero.Data.Entrees
 
                 bool cheddar = Ingredients[IngredientType.CheddarCheese].Included;
                 bool swiss = Ingredients[IngredientType.SwissCheese].Included;
-                if (cheddar && swiss) m += 0.50m;
 
-                if (Ingredients[IngredientType.Avocado].Included) m += 0.50m;
+                if (cheddar && swiss)
+                    m += 0.50m;
+
+                if (Ingredients[IngredientType.Avocado].Included)
+                    m += 0.50m;
 
                 return m;
             }
         }
 
         /// <summary>
-        /// Registers an ingredient for this sandwich with default and current inclusion values.
+        /// Helper method used during initialization to populate the ingredient list.
         /// </summary>
         /// <param name="t">The ingredient type.</param>
-        /// <param name="def"><c>true</c> if this ingredient is part of the default recipe; otherwise <c>false</c>.</param>
-        /// <param name="on"><c>true</c> if this ingredient is currently included; otherwise <c>false</c>.</param>
+        /// <param name="def">Whether this ingredient is a default option.</param>
+        /// <param name="on">Whether this ingredient is initially included.</param>
         private void Add(IngredientType t, bool def, bool on) =>
             Ingredients[t] = new IngredientItem(t) { Default = def, Included = on };
     }

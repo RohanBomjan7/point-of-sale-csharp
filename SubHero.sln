@@ -9,12 +9,17 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DataTests", "DataTests\Data
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Docs", "Docs", "{02EA681E-C7D8-13C7-8484-4AC65E1B71E8}"
 	ProjectSection(SolutionItems) = preProject
+		..\..\..\OneDrive\Documents\Data Project UML -Mls 10.pdf = ..\..\..\OneDrive\Documents\Data Project UML -Mls 10.pdf
 		Final UML Visio-ms4.pdf = Final UML Visio-ms4.pdf
 		SubHero.PointOfSale - Milestone 5.pdf = SubHero.PointOfSale - Milestone 5.pdf
 		UML Data updated Mls9.pdf = UML Data updated Mls9.pdf
+		..\..\..\OneDrive\Documents\UML POS updated mls9.pdf = ..\..\..\OneDrive\Documents\UML POS updated mls9.pdf
+		..\..\..\OneDrive\Documents\Website UML - Mls 10.pdf = ..\..\..\OneDrive\Documents\Website UML - Mls 10.pdf
 	EndProjectSection
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PointOfSale", "PointOfSale\PointOfSale.csproj", "{DA4B12ED-169A-4ABD-B730-4AFB2A7468EF}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Website", "Website\Website.csproj", "{C92D9738-BCA0-4A0D-A0FA-DD7898B74D3C}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -34,6 +39,10 @@ Global
 		{DA4B12ED-169A-4ABD-B730-4AFB2A7468EF}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{DA4B12ED-169A-4ABD-B730-4AFB2A7468EF}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{DA4B12ED-169A-4ABD-B730-4AFB2A7468EF}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C92D9738-BCA0-4A0D-A0FA-DD7898B74D3C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C92D9738-BCA0-4A0D-A0FA-DD7898B74D3C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C92D9738-BCA0-4A0D-A0FA-DD7898B74D3C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C92D9738-BCA0-4A0D-A0FA-DD7898B74D3C}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

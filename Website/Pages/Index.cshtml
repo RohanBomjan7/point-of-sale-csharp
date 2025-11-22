@@ -1,0 +1,193 @@
+﻿@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Home";
+}
+
+<div class="container my-5">
+
+    <!-- HERO / WELCOME SECTION -->
+    <section class="text-center mb-5">
+        <h1 class="display-4 fw-bold">Welcome to Sub Hero!</h1>
+        <p class="lead text-muted">
+            Fresh sandwiches, wraps, sides, and drinks — fully customizable and built your way.
+        </p>
+        <hr class="mt-4" />
+    </section>
+
+    <!-- ENTREE SECTION -->
+    <section id="entrees" class="menu-section my-5">
+        <div class="d-flex justify-content-between align-items-baseline mb-3">
+            <h2 class="fw-semibold">Entrees</h2>
+            <span class="text-muted">Sandwiches, subs, wraps, and more</span>
+        </div>
+
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+            @foreach (var item in Model.Entrees)
+            {
+                <div class="col">
+                    <div class="card h-100 shadow-sm">
+                        <div class="card-body d-flex flex-column">
+                            <h5 class="card-title">@item.Name</h5>
+                            <p class="card-subtitle mb-2 text-muted">@item.Description</p>
+
+                            <ul class="small text-muted mt-2 mb-3">
+                                @foreach (var prep in item.PreparationInformation)
+                                {
+                                    <li>@prep</li>
+                                }
+                            </ul>
+
+                            <div class="mt-auto">
+                                <p class="mb-1 fw-semibold">Price: @item.Price.ToString("C")</p>
+                                <p class="mb-0 text-muted">Calories: @item.Calories</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <!-- INGREDIENT TABLE UNDER ENTREES (REQUIRED) -->
+        <div class="mt-5">
+            <h3 class="fw-semibold mb-3">Ingredient Options</h3>
+            <p class="text-muted">
+                Customize your entree with any of the following ingredients.
+                Prices are shown per added portion.
+            </p>
+
+            <div class="table-responsive">
+                <table class="table table-striped table-bordered align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th scope="col">Ingredient</th>
+                            <th scope="col">Calories</th>
+                            <th scope="col">Unit Cost</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var ingredient in Model.Ingredients)
+                        {
+                            <tr>
+                                <td>@ingredient.Name</td>
+                                <td>@ingredient.Calories</td>
+                                <td>@ingredient.UnitCost.ToString("C")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- SIDES SECTION -->
+    <section id="sides" class="menu-section my-5">
+        <div class="d-flex justify-content-between align-items-baseline mb-3">
+            <h2 class="fw-semibold">Sides</h2>
+            <span class="text-muted">Perfect pairings for your entree</span>
+        </div>
+
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+            @foreach (var item in Model.Sides)
+            {
+                <div class="col">
+                    <div class="card h-100 shadow-sm">
+                        <div class="card-body d-flex flex-column">
+                            <h5 class="card-title">@item.Name</h5>
+
+                            @if (!string.IsNullOrWhiteSpace(item.Description))
+                            {
+                                <p class="card-subtitle mb-2 text-muted">@item.Description</p>
+                            }
+
+                            <ul class="small text-muted mt-2 mb-3">
+                                @foreach (var prep in item.PreparationInformation)
+                                {
+                                    <li>@prep</li>
+                                }
+                            </ul>
+
+                            <div class="mt-auto">
+                                <p class="mb-1 fw-semibold">Price: @item.Price.ToString("C")</p>
+                                <p class="mb-0 text-muted">Calories: @item.Calories</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </section>
+
+    <!-- DRINKS SECTION -->
+    <section id="drinks" class="menu-section my-5">
+        <div class="d-flex justify-content-between align-items-baseline mb-3">
+            <h2 class="fw-semibold">Drinks</h2>
+            <span class="text-muted">Refreshments for every taste</span>
+        </div>
+
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+            @foreach (var item in Model.Drinks)
+            {
+                <div class="col">
+                    <div class="card h-100 shadow-sm">
+                        <div class="card-body d-flex flex-column">
+                            <h5 class="card-title">@item.Name</h5>
+
+                            @if (!string.IsNullOrWhiteSpace(item.Description))
+                            {
+                                <p class="card-subtitle mb-2 text-muted">@item.Description</p>
+                            }
+
+                            <ul class="small text-muted mt-2 mb-3">
+                                @foreach (var prep in item.PreparationInformation)
+                                {
+                                    <li>@prep</li>
+                                }
+                            </ul>
+
+                            <div class="mt-auto">
+                                <p class="mb-1 fw-semibold">Price: @item.Price.ToString("C")</p>
+                                <p class="mb-0 text-muted">Calories: @item.Calories</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </section>
+
+    <!-- COMBOS SECTION -->
+    <section id="combos" class="menu-section my-5">
+        <div class="d-flex justify-content-between align-items-baseline mb-3">
+            <h2 class="fw-semibold">Combos</h2>
+            <span class="text-muted">Bundle and save with entree, side, and drink</span>
+        </div>
+
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+            @foreach (var item in Model.Combos)
+            {
+                <div class="col">
+                    <div class="card h-100 shadow-sm">
+                        <div class="card-body d-flex flex-column">
+                            <h5 class="card-title">@item.Name</h5>
+
+                            <!-- Description is optional for combos per spec -->
+                            <ul class="small text-muted mt-2 mb-3">
+                                @foreach (var prep in item.PreparationInformation)
+                                {
+                                    <li>@prep</li>
+                                }
+                            </ul>
+
+                            <div class="mt-auto">
+                                <p class="mb-1 fw-semibold">Price: @item.Price.ToString("C")</p>
+                                <p class="mb-0 text-muted">Calories: @item.Calories</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </section>
+
+</div>

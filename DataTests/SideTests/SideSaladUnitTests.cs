@@ -1,4 +1,6 @@
-﻿namespace SubHero.DataTests.SideTests
+﻿using System.ComponentModel;
+
+namespace SubHero.DataTests.SideTests
 {
     /// <summary>
     /// Unit tests for the <see cref="SideSalad"/> class,
@@ -7,6 +9,15 @@
     /// </summary>
     public class SideSaladUnitTests
     {
+        /// <summary>
+        /// side salad property changed
+        /// </summary>
+        [Fact]
+        public void SideSaladShouldImplementINotifyPropertyChanged()
+        {
+            var drink = new SideSalad();
+            Assert.IsAssignableFrom<INotifyPropertyChanged>(drink);
+        }
         /// <summary>
         /// Ensures that <see cref="SideSalad"/> can be assigned
         /// to both <see cref="IMenuItem"/> and <see cref="Side"/>.

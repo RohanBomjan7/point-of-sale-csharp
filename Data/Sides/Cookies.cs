@@ -1,33 +1,58 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
-using SubHero.Data.Sides;
 
 namespace SubHero.Data.Sides
 {
     /// <summary>
     /// Represents freshly baked cookies offered as a side item.
-    /// Customers can choose a flavor and adjust the number of cookies (2–6).
-    /// Supports data binding via INotifyPropertyChanged.
+    /// Customers may choose from multiple flavors and select a quantity
+    /// between 2 and 6 cookies. Supports data binding via
+    /// <see cref="INotifyPropertyChanged"/>.
     /// </summary>
     public sealed class Cookies : Side, INotifyPropertyChanged
     {
+        /// <summary>
+        /// inheritdoc
+        /// </summary>
         public event PropertyChangedEventHandler? PropertyChanged;
-        private void OnPropertyChanged([CallerMemberName] string? name = null)
-            => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
+        /// <summary>
+        /// property changed
+        /// </summary>
+        /// <param name="name">s</param>
+        private void OnPropertyChanged([CallerMemberName] string? name = null) =>
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
 
-        /// <summary>Available cookie flavors.</summary>
-        public enum CookieFlavor { ChocolateChip, OatmealRaisin, Sugar, PeanutButter }
+        /// <summary>
+        /// Available cookie flavors offered by SubHero.
+        /// </summary>
+        public enum CookieFlavor
+        {
+            /// <summary>Classic chocolate chip cookie.</summary>
+            ChocolateChip,
 
-        public uint _count { get; set; } = 2;
-        public CookieFlavor _flavor { get; set; } = CookieFlavor.ChocolateChip;
-        // default 2 cookies
+            /// <summary>Oatmeal raisin cookie.</summary>
+            OatmealRaisin,
 
-        /// <summary>Gets or sets the cookie flavor.</summary>
+            /// <summary>Traditional sugar cookie.</summary>
+            Sugar,
+
+            /// <summary>Peanut butter cookie.</summary>
+            PeanutButter
+        }
+        /// <summary>
+        /// priav
+        /// </summary>
+        private uint _count = 2;
+        /// <summary>
+        /// cookie
+        /// </summary>
+        private CookieFlavor _flavor = CookieFlavor.ChocolateChip;
+
+        /// <summary>
+        /// Gets or sets the selected cookie flavor.
+        /// </summary>
         public CookieFlavor Flavor
         {
             get => _flavor;
@@ -35,15 +60,16 @@ namespace SubHero.Data.Sides
             {
                 if (_flavor == value) return;
                 _flavor = value;
-                OnPropertyChanged();                  // Flavor
+
+                OnPropertyChanged();
                 OnPropertyChanged(nameof(Calories));
                 OnPropertyChanged(nameof(PreparationInformation));
             }
         }
 
         /// <summary>
-        /// Gets or sets the number of cookies (valid range: 2–6).
-        /// Notifies Price, Calories, and PreparationInformation.
+        /// Gets or sets the number of cookies.
+        /// Allowed values are 2 through 6.
         /// </summary>
         public uint Count
         {
@@ -52,29 +78,42 @@ namespace SubHero.Data.Sides
             {
                 if (value < 2 || value > 6 || _count == value) return;
                 _count = value;
-                OnPropertyChanged();                  // Count
+
+                OnPropertyChanged();
                 OnPropertyChanged(nameof(Price));
                 OnPropertyChanged(nameof(Calories));
                 OnPropertyChanged(nameof(PreparationInformation));
             }
         }
 
-        // Optional alias if any XAML still binds to CookieCount:
+        /// <summary>
+        /// Optional property alias for XAML bindings that expect a name
+        /// like <c>CookieCount</c>.
+        /// </summary>
         public uint CookieCount
         {
             get => Count;
             set => Count = value;
         }
 
-        /// <inheritdoc/>
+        /// <summary>
+        /// inheritdoc
+        /// </summary>
         public override string Name => "Cookies";
 
-        /// <inheritdoc/>
-        public override string Description => "Freshly baked cookies in a variety of flavors.";
+        /// <summary>
+        /// inheritdoc
+        /// </summary>
+        public override string Description =>
+            "Freshly baked cookies available in multiple flavors.";
 
         /// <summary>
-        /// Two cookies = $3.00; each extra single = $1.75.
-        /// (i.e., 2→$3.00, 3→$4.75, 4→$6.00, 5→$7.75, 6→$9.00)
+        /// Gets the total price for the selected number of cookies.
+        /// Pricing rules:
+        /// <list type="bullet">
+        /// <item><description>Two cookies: $3.00</description></item>
+        /// <item><description>Each additional cookie: $1.75</description></item>
+        /// </list>
         /// </summary>
         public override decimal Price
         {
@@ -82,20 +121,32 @@ namespace SubHero.Data.Sides
             {
                 var pairs = Count / 2;
                 var single = Count % 2;
-                decimal basePrice = pairs * 3.00m + single * 1.75m;
-
-                return basePrice;
+                return pairs * 3.00m + single * 1.75m;
             }
         }
 
-        /// <summary>Total calories = Count × calories per cookie (by flavor).</summary>
-        public override uint Calories => Count * (uint)PerCookie(Flavor);
+        /// <summary>
+        /// Gets the total calories for the selected cookie count.
+        /// Each cookie’s calories vary by flavor.
+        /// </summary>
+        public override uint Calories =>
+            Count * (uint)PerCookie(Flavor);
 
+        /// <summary>
+        /// Gets preparation instructions indicating flavor and quantity.
+        /// </summary>
         public override IEnumerable<string> PreparationInformation =>
             new[] { $"{Count} {FlavorToText(Flavor)} Cookies" };
 
+        /// <summary>
+        /// Gets all available cookie flavor options for binding.
+        /// </summary>
         public Array FlavorOptions => Enum.GetValues(typeof(CookieFlavor));
-
+        /// <summary>
+        /// Converts a <see cref="CookieFlavor"/> value to a readable string.
+        /// </summary>
+        /// <param name="f">pa</param>
+        /// <returns>r</returns>
         private static string FlavorToText(CookieFlavor f) => f switch
         {
             CookieFlavor.ChocolateChip => "Chocolate Chip",
@@ -105,6 +156,11 @@ namespace SubHero.Data.Sides
             _ => f.ToString()
         };
 
+        /// <summary>
+        /// Returns the number of calories per cookie for a given flavor.
+        /// </summary>
+        /// <param name="t">pa</param>
+        /// <returns>a</returns>
         private static int PerCookie(CookieFlavor t) => t switch
         {
             CookieFlavor.ChocolateChip => 180,
@@ -115,4 +171,3 @@ namespace SubHero.Data.Sides
         };
     }
 }
-

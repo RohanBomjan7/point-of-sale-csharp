@@ -1,20 +1,36 @@
-﻿namespace SubHero.DataTests.DrinkTests
+﻿using System.ComponentModel;
+
+namespace SubHero.DataTests.DrinkTests
 {
     /// <summary>
-    /// Unit tests for the <see cref="Lemonade"/> class,
-    /// verifying interface compliance, default values,
-    /// price and calorie calculations, and preparation information.
+    /// Contains unit tests for the <see cref="Lemonade"/> drink class.
+    /// These tests verify:
+    /// <list type="bullet">
+    ///   <item><description>Interface compliance (<see cref="INotifyPropertyChanged"/>)</description></item>
+    ///   <item><description>Default values for size, flavor, ice, price, and calories</description></item>
+    ///   <item><description>Price and calorie scaling based on size and flavor</description></item>
+    ///   <item><description>Correct property change notifications</description></item>
+    ///   <item><description>Correct preparation information output</description></item>
+    ///   <item><description>Basic behavior such as <see cref="Lemonade.ToString"/></description></item>
+    /// </list>
     /// </summary>
     public class LemonadeUnitTests
     {
         /// <summary>
-        /// Ensures that <see cref="Lemonade"/> can be assigned 
+        /// Verifies that <see cref="Lemonade"/> implements
+        /// <see cref="INotifyPropertyChanged"/>.
+        /// </summary>
+        [Fact]
+        public void LemonadeShouldImplementINotifyPropertyChanged()
+        {
+            var lemon = new Lemonade();
+            Assert.IsAssignableFrom<INotifyPropertyChanged>(lemon);
+        }
+
+        /// <summary>
+        /// Ensures that a <see cref="Lemonade"/> instance is assignable
         /// to both <see cref="IMenuItem"/> and <see cref="Drink"/>.
         /// </summary>
-        /// <returns>
-        /// The test passes if a <see cref="Lemonade"/> instance
-        /// is assignable to both interfaces without error.
-        /// </returns>
         [Fact]
         public void AssignableToIMenuItemAndDrink()
         {
@@ -24,66 +40,84 @@
         }
 
         /// <summary>
-        /// Ensures that a new <see cref="Lemonade"/> defaults to 
-        /// medium size, classic flavor, and ice included.
-        /// Also verifies default price and calories.
+        /// Verifies that a newly constructed <see cref="Lemonade"/> defaults to:
+        /// <list type="bullet">
+        ///   <item><description>Size = Medium</description></item>
+        ///   <item><description>Flavor = Classic</description></item>
+        ///   <item><description>Ice = included</description></item>
+        ///   <item><description>Price = $3.00</description></item>
+        ///   <item><description>Calories = 160</description></item>
+        /// </list>
         /// </summary>
-        /// <returns>
-        /// The test passes if defaults match the expected
-        /// size, flavor, ice setting, price, and calories.
-        /// </returns>
         [Fact]
         public void DefaultsAreMediumClassicWithIce()
         {
             var x = new Lemonade();
+
             Assert.Equal(SizeType.Medium, x.Size);
             Assert.True(x.Ice);
             Assert.False(x.Strawberry);
 
-            // Lemonade defaults: classic medium = $3.00, 160 calories
             Assert.Equal(3.00m, x.Price);
             Assert.Equal((uint)160, x.Calories);
         }
 
         /// <summary>
-        /// Verifies that <see cref="Lemonade.Price"/> and 
-        /// <see cref="Lemonade.Calories"/> vary correctly 
-        /// according to size and strawberry flavor option.
+        /// Ensures that <see cref="Lemonade.Price"/> and
+        /// <see cref="Lemonade.Calories"/> vary correctly
+        /// based on drink size and whether it is strawberry flavored.
         /// </summary>
-        /// <param name="size">The size of the lemonade.</param>
-        /// <param name="strawberry">Whether strawberry flavor is added.</param>
-        /// <param name="price">The expected price.</param>
-        /// <param name="calories">The expected calorie count.</param>
-        /// <returns>
-        /// The test passes if the computed price and calories 
-        /// match the expected values for the given inputs.
-        /// </returns>
+        /// <param name="size">The drink size to test.</param>
+        /// <param name="strawberry">Whether strawberry flavor is selected.</param>
+        /// <param name="price">Expected price.</param>
+        /// <param name="calories">Expected calorie count.</param>
         [Theory]
-        [InlineData(SizeType.Small, false, 2.75, 128u)]  // 16/20 of 160 = 128
+        [InlineData(SizeType.Small, false, 2.75, 128u)]
         [InlineData(SizeType.Medium, false, 3.00, 160u)]
-        [InlineData(SizeType.Large, false, 3.50, 256u)]  // 32/20 of 160 = 256
-        [InlineData(SizeType.Small, true, 3.25, 160u)]   // 16/20 of 200 = 160
+        [InlineData(SizeType.Large, false, 3.50, 256u)]
+        [InlineData(SizeType.Small, true, 3.25, 160u)]
         [InlineData(SizeType.Medium, true, 3.50, 200u)]
-        [InlineData(SizeType.Large, true, 4.00, 320u)]   // 32/20 of 200 = 320
+        [InlineData(SizeType.Large, true, 4.00, 320u)]
         public void PriceAndCaloriesFollowSizeAndFlavor(SizeType size, bool strawberry, double price, uint calories)
         {
             var x = new Lemonade { Size = size, Strawberry = strawberry, Ice = true };
-            Assert.Equal((decimal)price, x.Price); // cast double -> decimal
+
+            Assert.Equal((decimal)price, x.Price);
             Assert.Equal(calories, x.Calories);
         }
 
         /// <summary>
-        /// Verifies that <see cref="Lemonade.PreparationInformation"/>
-        /// lists the correct size and indicates "Add Strawberry"
-        /// when the strawberry flavor is selected.
+        /// Ensures that changing <see cref="Lemonade.Size"/>
+        /// triggers the correct property change notifications.
+        /// Properties tested: <c>DrinkSize</c>, <c>Price</c>, <c>Calories</c>.
         /// </summary>
-        /// <param name="size">The lemonade size.</param>
-        /// <param name="strawberry">Whether strawberry flavor is added.</param>
-        /// <param name="expected">The expected preparation information list.</param>
-        /// <returns>
-        /// The test passes if the preparation information contains
-        /// the correct size and flavor notes.
-        /// </returns>
+        /// <param name="size">The size being tested.</param>
+        /// <param name="propertyName">Expected property name to change.</param>
+        [Theory]
+        [InlineData(SizeType.Small, "DrinkSize")]
+        [InlineData(SizeType.Medium, "DrinkSize")]
+        [InlineData(SizeType.Large, "DrinkSize")]
+        [InlineData(SizeType.Small, "Price")]
+        [InlineData(SizeType.Medium, "Price")]
+        [InlineData(SizeType.Large, "Price")]
+        [InlineData(SizeType.Small, "Calories")]
+        [InlineData(SizeType.Medium, "Calories")]
+        [InlineData(SizeType.Large, "Calories")]
+        public void ChangingSizeShouldNotifyLemonadeProperties(SizeType size, string propertyName)
+        {
+            var drink = new Lemonade();
+            Assert.PropertyChanged(drink, propertyName, () =>
+            {
+                drink.Size = size;
+            });
+        }
+
+        /// <summary>
+        /// property changed
+        /// </summary>
+        /// <param name="size">s</param>
+        /// <param name="strawberry">s</param>
+        /// <param name="expected">e</param>
         [Theory]
         [InlineData(SizeType.Small, false, new[] { "Small" })]
         [InlineData(SizeType.Medium, false, new[] { "Medium" })]
@@ -95,12 +129,10 @@
         }
 
         /// <summary>
-        /// Ensures that <see cref="Lemonade.PreparationInformation"/>
-        /// includes "Hold Ice" when <see cref="Lemonade.Ice"/> is false.
+        /// Verifies that "Hold Ice" is included in
+        /// <see cref="Lemonade.PreparationInformation"/> when
+        /// <see cref="Lemonade.Ice"/> is set to <c>false</c>.
         /// </summary>
-        /// <returns>
-        /// The test passes if "Hold Ice" is included in the preparation information.
-        /// </returns>
         [Fact]
         public void PreparationInformationIncludesHoldIceWhenExcluded()
         {
@@ -109,7 +141,8 @@
         }
 
         /// <summary>
-        /// Drinks/LemonadeUnitTests
+        /// Ensures that <see cref="Lemonade.ToString"/> returns
+        /// the same value as <see cref="Lemonade.Name"/>.
         /// </summary>
         [Fact]
         public void ToStringReturnsName()

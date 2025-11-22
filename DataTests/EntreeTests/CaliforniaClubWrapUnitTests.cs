@@ -1,19 +1,35 @@
-﻿namespace SubHero.DataTests.EntreeTests
+﻿using System.ComponentModel;
+
+namespace SubHero.DataTests.EntreeTests
 {
     /// <summary>
-    /// Unit tests for the <see cref="CaliforniaClubWrap"/> class,
-    /// verifying interface compliance, default values, and size restrictions.
+    /// Contains unit tests for the <see cref="CaliforniaClubWrap"/> entrée.
+    /// These tests verify:
+    /// <list type="bullet">
+    ///   <item><description>INotifyPropertyChanged compliance</description></item>
+    ///   <item><description>Correct default bread, size, and price values</description></item>
+    ///   <item><description>Wrap-specific size restrictions (medium only)</description></item>
+    ///   <item><description>Ingredient-dependent property change notifications</description></item>
+    ///   <item><description>Correct behavior of <see cref="CaliforniaClubWrap.ToString"/></description></item>
+    /// </list>
     /// </summary>
     public class CaliforniaClubWrapUnitTests
     {
         /// <summary>
-        /// Ensures that <see cref="CaliforniaClubWrap"/> can be assigned 
-        /// to both <see cref="IMenuItem"/> and <see cref="Entree"/>.
+        /// Verifies that <see cref="CaliforniaClubWrap"/> implements 
+        /// <see cref="INotifyPropertyChanged"/>.
         /// </summary>
-        /// <returns>
-        /// The test passes if a <see cref="CaliforniaClubWrap"/> instance
-        /// is assignable to both interfaces without error.
-        /// </returns>
+        [Fact]
+        public void CaliforniaClubWrapShouldImplementINotifyPropertyChanged()
+        {
+            var wrap = new CaliforniaClubWrap();
+            Assert.IsAssignableFrom<INotifyPropertyChanged>(wrap);
+        }
+
+        /// <summary>
+        /// Ensures that a <see cref="CaliforniaClubWrap"/> instance
+        /// can be assigned to both <see cref="IMenuItem"/> and <see cref="Entree"/>.
+        /// </summary>
         [Fact]
         public void Assignable()
         {
@@ -23,12 +39,15 @@
         }
 
         /// <summary>
-        /// Ensures that a new <see cref="CaliforniaClubWrap"/> defaults to 
-        /// wrap bread type, medium size, and the correct price.
+        /// Verifies the default bread, size, and price values for a new
+        /// <see cref="CaliforniaClubWrap"/> instance.
+        /// Expected defaults:
+        /// <list type="bullet">
+        ///   <item><description>Bread: <see cref="BreadType.Wrap"/></description></item>
+        ///   <item><description>Size: <see cref="SizeType.Medium"/></description></item>
+        ///   <item><description>Price: $9.49</description></item>
+        /// </list>
         /// </summary>
-        /// <returns>
-        /// The test passes if the bread, size, and price match expected default values.
-        /// </returns>
         [Fact]
         public void DefaultsAreWrapMediumAndPrice()
         {
@@ -39,28 +58,56 @@
         }
 
         /// <summary>
-        /// Ensures that when the size of a <see cref="CaliforniaClubWrap"/> is set 
-        /// to an invalid option (e.g., <see cref="SizeType.Large"/>), 
-        /// it automatically reverts to <see cref="SizeType.Medium"/>.
+        /// Ensures that wrap-based entrées cannot be sized outside
+        /// of <see cref="SizeType.Medium"/>. If an invalid size is assigned,
+        /// the size must automatically revert to medium.
         /// </summary>
-        /// <returns>
-        /// The test passes if the size property remains medium when set to an invalid size.
-        /// </returns>
         [Fact]
         public void WrapForcesMedium()
         {
             var e = new CaliforniaClubWrap();
-            e.Size = SizeType.Large;     // invalid for wrap
+
+            // Attempting to set an invalid size
+            e.Size = SizeType.Large;
+
+            // Should still be medium
             Assert.Equal(SizeType.Medium, e.Size);
         }
+
         /// <summary>
-        /// tostring
+        /// Ensures that <see cref="CaliforniaClubWrap.ToString"/> returns
+        /// the same value as the entrée's <see cref="CaliforniaClubWrap.Name"/>.
         /// </summary>
         [Fact]
         public void ToStringReturnsName()
         {
             var x = new CaliforniaClubWrap();
             Assert.Equal(x.Name, x.ToString());
+        }
+
+        /// <summary>
+        /// Verifies that modifying an ingredient included on the wrap correctly
+        /// triggers the expected property change notifications.
+        /// For example: price, calories, or preparation information.
+        /// </summary>
+        /// <param name="ingredient">The ingredient whose inclusion is toggled.</param>
+        /// <param name="propertyName">The property expected to raise a changed event.</param>
+        [Theory]
+        [InlineData(IngredientType.Bacon, "Price")]
+        [InlineData(IngredientType.Bacon, "Calories")]
+        [InlineData(IngredientType.SwissCheese, "Price")]
+        [InlineData(IngredientType.SwissCheese, "PreparationInformation")]
+        public void ChangingIngredientShouldNotifyCaliforniaClubWrapProperties(
+            IngredientType ingredient,
+            string propertyName)
+        {
+            var cali = new CaliforniaClubWrap();
+
+            Assert.PropertyChanged(cali, propertyName, () =>
+            {
+                cali.Ingredients[ingredient].Included =
+                    !cali.Ingredients[ingredient].Included;
+            });
         }
     }
 }

@@ -4,12 +4,21 @@ using SubHero.Data.Entrees;
 namespace SubHero.DataTests
 {
     /// <summary>
-    /// Unit tests for the <see cref="Combo"/> class, ensuring it behaves as expected
-    /// as an <see cref="IMenuItem"/> with proper defaults, calorie calculations,
-    /// and price discounting.
+    /// Unit tests for the <see cref="Combo"/> class, ensuring it behaves correctly
+    /// as an <see cref="IMenuItem"/> with proper default components, calorie totals,
+    /// price discounting, and property change notifications.
     /// </summary>
     public class ComboUnitTests
     {
+        /// <summary>
+        /// Combo property changed
+        /// </summary>
+        [Fact]
+        public void ComboShouldImplementINotifyPropertyChanged()
+        {
+            var com = new Combo();
+            Assert.IsAssignableFrom<INotifyPropertyChanged>(com);
+        }
         /// <summary>
         /// Ensures that <see cref="Combo"/> implements <see cref="IMenuItem"/>.
         /// </summary>
@@ -21,9 +30,8 @@ namespace SubHero.DataTests
         }
 
         /// <summary>
-        /// Ensures that the default components of a <see cref="Combo"/>
-        /// are the expected types: <see cref="CustomSandwich"/>, <see cref="Chips"/>, 
-        /// and <see cref="FountainDrink"/>.
+        /// Ensures that a newly constructed <see cref="Combo"/> has the correct
+        /// default component types for sandwich, side, and drink.
         /// </summary>
         [Fact]
         public void DefaultsAreCorrectTypes()
@@ -35,8 +43,8 @@ namespace SubHero.DataTests
         }
 
         /// <summary>
-        /// Verifies that the <see cref="Combo.Calories"/> property is equal
-        /// to the sum of calories from the sandwich, side, and drink components.
+        /// Verifies that <see cref="Combo.Calories"/> equals the sum of calories
+        /// from the sandwich, side, and drink components.
         /// </summary>
         [Fact]
         public void CaloriesAreSumOfComponents()
@@ -48,8 +56,8 @@ namespace SubHero.DataTests
         }
 
         /// <summary>
-        /// Verifies that the <see cref="Combo.Price"/> is calculated as
-        /// 20% off the sum of the sandwich, side, and drink prices.
+        /// Verifies that <see cref="Combo.Price"/> is calculated as 20% off
+        /// the combined price of the sandwich, side, and drink.
         /// </summary>
         [Fact]
         public void PriceIsTwentyPercentOffSum()
@@ -58,8 +66,9 @@ namespace SubHero.DataTests
             var sum = c.SandwichChoice.Price + c.SideChoice.Price + c.DrinkChoice.Price;
             Assert.Equal(decimal.Round(sum * 0.8m, 2), c.Price);
         }
+
         /// <summary>
-        /// ToString
+        /// Ensures that <see cref="Combo.ToString"/> returns the combo's name.
         /// </summary>
         [Fact]
         public void ToStringReturnsName()
@@ -68,6 +77,11 @@ namespace SubHero.DataTests
             Assert.Equal(x.Name, x.ToString());
         }
 
+        /// <summary>
+        /// Verifies that changing the entrée (sandwich) triggers property change
+        /// notifications for combo-level properties such as preparation information,
+        /// price, and calories.
+        /// </summary>
         [Fact]
         public void ChangingEntreeNotifiesCombo()
         {
@@ -77,6 +91,10 @@ namespace SubHero.DataTests
             Assert.PropertyChanged(c, nameof(Combo.Calories), () => c.SandwichChoice = new ClubSub());
         }
 
+        /// <summary>
+        /// Verifies that changing the side triggers a property change notification
+        /// for combo preparation information.
+        /// </summary>
         [Fact]
         public void ChangingSideNotifiesCombo()
         {
@@ -84,11 +102,34 @@ namespace SubHero.DataTests
             Assert.PropertyChanged(c, nameof(Combo.PreparationInformation), () => c.SideChoice = new SideSalad());
         }
 
+        /// <summary>
+        /// Verifies that changing the drink triggers a property change notification
+        /// for combo preparation information.
+        /// </summary>
         [Fact]
         public void ChangingDrinkNotifiesCombo()
         {
             Combo c = new();
             Assert.PropertyChanged(c, nameof(Combo.PreparationInformation), () => c.DrinkChoice = new FountainDrink());
+        }
+        /// <summary>
+        /// combo property changed
+        /// </summary>
+        /// <param name="propertyName">p</param>
+        [Theory]
+        [InlineData("SandwichChoice")]
+        [InlineData("SideChoice")]
+        [InlineData("DrinkChoice")]
+        [InlineData("Price")]
+        public void ChangingComboItemsShouldNotifyProperties(string propertyName)
+        {
+            var combo = new Combo();
+            Assert.PropertyChanged(combo, propertyName, () =>
+            {
+                combo.SandwichChoice = new ClubSub();
+                combo.SideChoice = new SideSalad();
+                combo.DrinkChoice = new FountainDrink();
+            });
         }
     }
 }

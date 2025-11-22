@@ -1,4 +1,6 @@
-﻿namespace SubHero.DataTests.DrinkTests
+﻿using System.ComponentModel;
+
+namespace SubHero.DataTests.DrinkTests
 {
     /// <summary>
     /// Unit tests for the <see cref="FountainDrink"/> class, 
@@ -7,6 +9,15 @@
     /// </summary>
     public class FountainDrinkUnitTests
     {
+        /// <summary>
+        /// FountainDrink property changed
+        /// </summary>
+        [Fact]
+        public void FountainDrinkShouldImplementINotifyPropertyChanged()
+        {
+            var drink = new FountainDrink();
+            Assert.IsAssignableFrom<INotifyPropertyChanged>(drink);
+        }
         /// <summary>
         /// Ensures that <see cref="FountainDrink"/> can be assigned 
         /// to both <see cref="IMenuItem"/> and <see cref="Drink"/>.
@@ -46,6 +57,30 @@
             var f = new FountainDrink { Size = size, Flavor = flavor };
             Assert.Equal(price, f.Price);
             Assert.Equal(cals, f.Calories);
+        }
+
+        /// <summary>
+        /// size changed
+        /// </summary>
+        /// <param name="size">s</param>
+        /// <param name="propertyName">s</param>
+        [Theory]
+        [InlineData(SizeType.Small, "DrinkSize")]
+        [InlineData(SizeType.Medium, "DrinkSize")]
+        [InlineData(SizeType.Large, "DrinkSize")]
+        [InlineData(SizeType.Small, "Price")]
+        [InlineData(SizeType.Medium, "Price")]
+        [InlineData(SizeType.Large, "Price")]
+        [InlineData(SizeType.Small, "Calories")]
+        [InlineData(SizeType.Medium, "Calories")]
+        [InlineData(SizeType.Large, "Calories")]
+        public void ChangingSizeShouldNotifyFountainDrinkProperties(SizeType size, string propertyName)
+        {
+            var drink = new FountainDrink();
+            Assert.PropertyChanged(drink, propertyName, () =>
+            {
+                drink.Size = size;
+            });
         }
 
         /// <summary>

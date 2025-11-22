@@ -1,4 +1,6 @@
-﻿namespace SubHero.DataTests.EntreeTests
+﻿using System.ComponentModel;
+
+namespace SubHero.DataTests.EntreeTests
 {
     /// <summary>
     /// Unit tests for the <see cref="ClubSub"/> class,
@@ -7,6 +9,15 @@
     /// </summary>
     public class ClubSubUnitTests
     {
+        /// <summary>
+        /// clubsub property changed
+        /// </summary>
+        [Fact]
+        public void ClubSubShouldImplementINotifyPropertyChanged()
+        {
+            var drink = new ClubSub();
+            Assert.IsAssignableFrom<INotifyPropertyChanged>(drink);
+        }
         /// <summary>
         /// Ensures that <see cref="ClubSub"/> can be assigned
         /// to both <see cref="IMenuItem"/> and <see cref="Entree"/>.
@@ -134,6 +145,24 @@
         {
             var x = new ClubSub();
             Assert.Equal(x.Name, x.ToString());
+        }
+        /// <summary>
+        /// club sub property changed
+        /// </summary>
+        /// <param name="ingredient">s</param>
+        /// <param name="propertyName">s</param>
+        [Theory]
+        [InlineData(IngredientType.Bacon, "Price")]
+        [InlineData(IngredientType.Bacon, "Calories")]
+        [InlineData(IngredientType.SwissCheese, "Price")]
+        [InlineData(IngredientType.SwissCheese, "PreparationInformation")]
+        public void ChangingIngredientShouldNotifyClubSubProperties(IngredientType ingredient, string propertyName)
+        {
+            var sub = new ClubSub();
+            Assert.PropertyChanged(sub, propertyName, () =>
+            {
+                sub.Ingredients[ingredient].Included = !sub.Ingredients[ingredient].Included;
+            });
         }
 
     }
