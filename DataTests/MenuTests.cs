@@ -20,7 +20,7 @@ namespace SubHero.DataTests
     /// </summary>
     public class MenuTests
     {
-        // ------------- DRINKS -------------
+        // ------- DRINKS --------
 
         /// <summary>
         /// Verifies that <see cref="Menu.Drinks"/> contains the expected number
@@ -30,7 +30,6 @@ namespace SubHero.DataTests
         [Fact]
         public void DrinksShouldHaveExpectedCount()
         {
-            // 3 sizes * (IcedTea:2 sweet options + Lemonade:2 flavor options + Fountain:5 soda flavors)
             int expected = 3 * (2 + 2 + 5);
             int actual = Menu.Drinks.Count();
 
@@ -103,7 +102,7 @@ namespace SubHero.DataTests
             }
         }
 
-        // ------------- ENTREES -------------
+        // ------- ENTREES --------
 
         /// <summary>
         /// Verifies that <see cref="Menu.Entrees"/> contains at least one instance
@@ -128,7 +127,6 @@ namespace SubHero.DataTests
         [Fact]
         public void EntreesShouldContainValidBreadAndSizeCombinations()
         {
-            // Just spot-check a few combinations that should exist based on IsValidBreadSizePair
             Assert.Contains(Menu.Entrees, m =>
                 m is Entree e &&
                 e.Bread == BreadType.Hoagie &&
@@ -145,7 +143,7 @@ namespace SubHero.DataTests
                 e.Size == SizeType.Small);
         }
 
-        // ------------- SIDES -------------
+        // ------- SIDES --------
 
         /// <summary>
         /// Verifies that <see cref="Menu.Sides"/> includes a <see cref="SideSalad"/>
@@ -164,11 +162,10 @@ namespace SubHero.DataTests
         [Fact]
         public void SidesShouldContainSugarCookie()
         {
-            // Adjust this if you renamed/removed SugarCookie
             Assert.Contains(Menu.Sides, m => m is Cookies);
         }
 
-        // ------------- COMBOS -------------
+        // ------- COMBOS -------
 
         /// <summary>
         /// Verifies that <see cref="Menu.Combos"/> contains the expected number
@@ -178,7 +175,6 @@ namespace SubHero.DataTests
         [Fact]
         public void CombosShouldHaveExpectedCount()
         {
-            // Based on Menu.DefaultEntreeTypes (6) * DefaultSideTypes (2) * DefaultDrinkTypes (3)
             int expected = 6 * 2 * 3;
             int actual = Menu.Combos.Count();
 
@@ -199,7 +195,7 @@ namespace SubHero.DataTests
                 c.DrinkChoice is IcedTea);
         }
 
-        // ------------- FULL MENU -------------
+        // ------ FULL MENU -------
 
         /// <summary>
         /// Verifies that <see cref="Menu.FullMenu"/> is exactly the union
@@ -218,7 +214,7 @@ namespace SubHero.DataTests
             Assert.Equal(sumOfParts, fullCount);
         }
 
-        // ------------- INGREDIENTS -------------
+        // ------- INGREDIENTS ------
 
         /// <summary>
         /// Ensures that <see cref="Menu.Ingredients"/> contains an

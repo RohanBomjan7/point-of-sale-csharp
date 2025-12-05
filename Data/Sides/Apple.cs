@@ -14,7 +14,6 @@ namespace SubHero.Data.Sides
     {
         /// <summary>
         /// Occurs when a property value changes, such as
-        /// when <see cref="Sliced"/> is toggled.
         /// </summary>
         public event PropertyChangedEventHandler? PropertyChanged;
 

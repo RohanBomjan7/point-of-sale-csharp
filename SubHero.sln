@@ -12,9 +12,11 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Docs", "Docs", "{02EA681E-C
 		..\..\..\OneDrive\Documents\Data Project UML -Mls 10.pdf = ..\..\..\OneDrive\Documents\Data Project UML -Mls 10.pdf
 		Final UML Visio-ms4.pdf = Final UML Visio-ms4.pdf
 		SubHero.PointOfSale - Milestone 5.pdf = SubHero.PointOfSale - Milestone 5.pdf
+		..\..\..\OneDrive\Documents\UML Data - Mls 11.pdf = ..\..\..\OneDrive\Documents\UML Data - Mls 11.pdf
 		UML Data updated Mls9.pdf = UML Data updated Mls9.pdf
 		..\..\..\OneDrive\Documents\UML POS updated mls9.pdf = ..\..\..\OneDrive\Documents\UML POS updated mls9.pdf
 		..\..\..\OneDrive\Documents\Website UML - Mls 10.pdf = ..\..\..\OneDrive\Documents\Website UML - Mls 10.pdf
+		..\..\..\OneDrive\Documents\Website UML - Mls 11.pdf = ..\..\..\OneDrive\Documents\Website UML - Mls 11.pdf
 	EndProjectSection
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PointOfSale", "PointOfSale\PointOfSale.csproj", "{DA4B12ED-169A-4ABD-B730-4AFB2A7468EF}"

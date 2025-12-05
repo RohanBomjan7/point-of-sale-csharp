@@ -12,7 +12,40 @@
         <p class="lead text-muted">
             Fresh sandwiches, wraps, sides, and drinks — fully customizable and built your way.
         </p>
+        <p>Build your perfect sandwich.</p>
         <hr class="mt-4" />
+    </section>
+
+    <section class="filter-panel">
+        <form method="get" class="row g-3">
+            <div class="col-12 col-md-4">
+                <label asp-for="SearchTerms" class="form-label">Search</label>
+                <input asp-for="SearchTerms" class="form-control" placeholder="e.g. small coke, avocado" />
+            </div>
+
+            <div class="col-6 col-md-4">
+                <label class="form-label">Price (min / max)</label>
+                <div class="input-group">
+                    <span class="input-group-text">$</span>
+                    <input asp-for="MinPrice" class="form-control" type="number" step="0.01" />
+                    <span class="input-group-text">to</span>
+                    <input asp-for="MaxPrice" class="form-control" type="number" step="0.01" />
+                </div>
+            </div>
+
+            <div class="col-6 col-md-4">
+                <label class="form-label">Calories (min / max)</label>
+                <div class="input-group">
+                    <input asp-for="MinCalories" class="form-control" type="number" step="1" />
+                    <span class="input-group-text">to</span>
+                    <input asp-for="MaxCalories" class="form-control" type="number" step="1" />
+                </div>
+            </div>
+
+            <div class="col-12 text-end">
+                <button type="submit" class="btn btn-primary mt-2">Search Menu</button>
+            </div>
+        </form>
     </section>
 
     <!-- ENTREE SECTION -->
